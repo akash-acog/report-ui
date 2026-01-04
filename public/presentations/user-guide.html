@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report-UI - User Guide</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css">
+  
+  <style>
+    :root {
+      --r-background-color: #0a0f1e;
+      --r-main-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --r-main-font-size: 32px;
+      --r-main-color: #e2e8f0;
+      --r-heading1-size: 3em;
+      --r-heading2-size: 2em;
+      --r-link-color: #60a5fa;
+    }
+
+    .reveal {
+      background: linear-gradient(135deg, #0a0f1e 0%, #0f172a 50%, #1a1f35 100%);
+    }
+
+    .reveal h1 {
+      color: #ffffff;
+      text-transform: none;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+
+    .reveal h2 {
+      color: #f8fafc;
+      text-transform: none;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+      border-left: 4px solid #3b82f6;
+      padding-left: 20px;
+      text-align: center;
+    }
+
+    .reveal h3 {
+      color: #e0e7ff;
+      text-transform: none;
+      font-weight: 600;
+      font-size: 1.1em;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .reveal p,
+    .reveal li {
+      color: #cbd5e1;
+      line-height: 1.5;
+      font-weight: 400;
+      font-size: 0.75em;
+      text-align: left;
+    }
+
+    .reveal section {
+      text-align: left;
+    }
+
+    /* Add padding to all slides except title slide */
+    .reveal .slides > section:not(.title-slide),
+    .reveal .slides > section > section {
+      padding-top: 40px !important;
+    }
+
+    .section-subtitle {
+      font-size: 0.7em;
+      color: #94a3b8;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+
+    .step-label {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      font-size: 0.45em;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #93c5fd;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .block {
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px 16px;
+      margin: 8px 0;
+    }
+
+    .block:hover {
+      border-color: rgba(59, 130, 246, 0.3);
+      transform: translateX(2px);
+      transition: all 0.2s ease-out;
+    }
+
+    .block-title {
+      font-size: 0.8em;
+      font-weight: 650;
+      color: #f1f5f9;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .block-title::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: #3b82f6;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .block p {
+      font-size: 0.75em;
+      color: #cbd5e1;
+      margin: 2px 0 0 0;
+      line-height: 1.4;
+    }
+
+    .reveal ul {
+      margin: 6px 0 0 24px;
+      text-align: left;
+    }
+
+    .reveal ul li {
+      margin: 4px 0;
+      font-size: 0.75em;
+      line-height: 1.4;
+      padding-left: 2px;
+    }
+
+    .reveal ul li::marker {
+      color: #3b82f6;
+    }
+
+    .highlight {
+      color: #60a5fa;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.08);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .reveal ol {
+      margin-top: 8px;
+      padding-left: 0;
+      text-align: left;
+      font-size: 0.75em;
+      line-height: 1.4;
+      counter-reset: custom-counter;
+      list-style: none;
+    }
+
+    .reveal ol li {
+      margin: 5px 0;
+      padding-left: 32px;
+      counter-increment: custom-counter;
+      position: relative;
+    }
+
+    .reveal ol li::before {
+      content: counter(custom-counter);
+      position: absolute;
+      left: 0;
+      top: 0px;
+      background: #3b82f6;
+      color: white;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75em;
+      font-weight: 600;
+    }
+
+    .title-slide {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+    }
+
+    .title-slide h1 {
+      font-size: 4em;
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .title-slide p {
+      text-align: center;
+      color: #cbd5e1;
+    }
+
+    .title-slide .section-subtitle {
+      font-size: 0.85em;
+      max-width: 700px;
+      margin: 20px auto;
+      color: #94a3b8;
+    }
+
+    .reveal .progress {
+      background: rgba(148, 163, 184, 0.2);
+      height: 3px;
+    }
+
+    .reveal .progress span {
+      background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);
+    }
+
+    .navigation-hint {
+      font-size: 0.55em;
+      color: #64748b;
+      margin-top: 10px;
+      opacity: 0.7;
+    }
+
+    .vertical-nav-hint {
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    strong {
+      color: #f1f5f9;
+      font-weight: 600;
+    }
+
+    .provider-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.65em;
+      font-weight: 600;
+      margin-right: 4px;
+      text-transform: uppercase;
+    }
+
+    .provider-openai {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .provider-gemini {
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .provider-deepseek {
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="reveal">
+    <div class="slides">
+      
+      <!-- ========== TITLE SLIDE ========== -->
+      <section class="title-slide">
+        <div>
+          <h1>Report-UI</h1>
+          <p style="margin-top: 20px; font-size: 1em;">
+            Practical guide to generate AI-powered reports
+          </p>
+          <p class="section-subtitle">
+            Focused on using pipelines, running jobs, and working with reports efficiently.
+          </p>
+          <p class="navigation-hint">Use arrow keys to navigate →</p>
+        </div>
+      </section>
+
+      <!-- ========== WHAT IT DOES ========== -->
+      <section>
+        <h2>What This App Does</h2>
+        <div class="block">
+          <div class="block-title">Automatic reports</div>
+          <p>The app creates structured reports for you using AI.</p>
+        </div>
+        <div class="block">
+          <div class="block-title">Based on configured sources</div>
+          <p>It can pull information from sources such as PubMed, patents and other data sources that your team connects.</p>
+        </div>
+        <div class="block">
+          <div class="block-title">Ready to read and share</div>
+          <p>You can open reports in the browser and download them in the formats your system supports.</p>
+        </div>
+      </section>
+
+      <!-- ========== LLM PROFILES (MAIN) ========== -->
+      <section>
+        <!-- MAIN: LLM Profiles Overview -->
+        <section>
+          <div class="step-label">Setup Required</div>
+          <h2>LLM Profiles</h2>
+          <div class="block">
+            <div class="block-title">What is an LLM Profile?</div>
+            <p>An LLM Profile is your connection to an AI model. It stores:</p>
+            <ul>
+              <li>which AI provider you're using (OpenAI, Google Gemini, or DeepSeek)</li>
+              <li>which specific model to use</li>
+              <li>your API key for authentication</li>
+              <li>optional settings like temperature and token limits</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">Why profiles matter</div>
+            <p><strong>You must create at least one profile before generating any reports.</strong> Without a profile, the system has no AI model to process your data.</p>
+          </div>
+          <p class="navigation-hint"><span class="vertical-nav-hint">Press ↓ for setup instructions</span></p>
+        </section>
+
+        <!-- VERTICAL: Creating a Profile -->
+        <section>
+          <h3>Creating Your First Profile</h3>
+          <div class="block">
+            <div class="block-title">Step 1: Get an API key</div>
+            <p>You'll need an API key from your chosen provider:</p>
+            <ul>
+              <li><span class="provider-tag provider-openai">OpenAI</span> Visit platform.openai.com</li>
+              <li><span class="provider-tag provider-gemini">Gemini</span> Visit aistudio.google.com/apikey</li>
+              <li><span class="provider-tag provider-deepseek">DeepSeek</span> Visit platform.deepseek.com</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">Step 2: Go to Profiles</div>
+            <p>In the app, navigate to the <span class="highlight">Profiles</span> section from the main menu.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Step 3: Add new profile</div>
+            <p>Click the button to create a new profile and fill in the required information.</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Profile Configuration -->
+        <section>
+          <h3>Configuring Your Profile</h3>
+          <div class="block">
+            <div class="block-title">Required fields</div>
+            <ul>
+              <li><strong>Profile name</strong> – something memorable like "my-openai" or "work-gemini"</li>
+              <li><strong>Provider</strong> – choose OpenAI, Gemini, or DeepSeek</li>
+              <li><strong>Model</strong> – the specific model (e.g., "gpt-4o-mini", "gemini-1.5-flash")</li>
+              <li><strong>API Key</strong> – your secret key from the provider</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">Optional settings</div>
+            <p>You can also set temperature (creativity), max tokens (length), and custom API endpoints for advanced use cases.</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Supported Providers & Models -->
+        <section>
+          <h3>Supported Providers</h3>
+          <div class="block">
+            <div class="block-title"><span class="provider-tag provider-openai">OpenAI</span></div>
+            <p>gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-3.5-turbo</p>
+          </div>
+          <div class="block">
+            <div class="block-title"><span class="provider-tag provider-gemini">Google Gemini</span></div>
+            <p>gemini-2.5-flash-lite, gemini-1.5-pro, gemini-1.5-flash</p>
+          </div>
+          <div class="block">
+            <div class="block-title"><span class="provider-tag provider-deepseek">DeepSeek</span></div>
+            <p>deepseek-chat, deepseek-coder</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Setting Default Profile -->
+        <section>
+          <h3>Managing Profiles</h3>
+          <div class="block">
+            <div class="block-title">Set a default</div>
+            <p>Mark one profile as your <span class="highlight">default</span>. This profile will automatically be used when you generate reports.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Multiple profiles</div>
+            <p>You can create multiple profiles to test different models or providers. Switch between them easily when needed.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Update or delete</div>
+            <p>Edit profile settings anytime or delete profiles you no longer use. Deletion is permanent.</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Best Practices -->
+        <section>
+          <h3>Profile Best Practices</h3>
+          <div class="block">
+            <div class="block-title">Name clearly</div>
+            <p>Use descriptive names like "production-openai" or "testing-gemini" to know at a glance what each profile does.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Keep API keys secure</div>
+            <p>Never share your API keys. They're sensitive credentials. If you think a key is compromised, regenerate it immediately.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Test before production</div>
+            <p>Try a small report with a new profile first. This ensures the configuration works before using it for important jobs.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ========== PIPELINES (MAIN) ========== -->
+      <section>
+        <!-- MAIN: Pipelines Overview -->
+        <section>
+          <h2>Pipelines</h2>
+          <div class="block">
+            <div class="block-title">What is a pipeline?</div>
+            <p>A pipeline is a predefined template for a type of report. It defines:</p>
+            <ul>
+              <li>which data source to use</li>
+              <li>how the data is filtered and processed</li>
+              <li>how the final report is structured</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">Choosing the right pipeline</div>
+            <p>Pick the pipeline that matches what you want, for example:</p>
+            <ul>
+              <li><span class="highlight">PubMed research summary</span></li>
+              <li><span class="highlight">Patent landscape</span></li>
+              <li><span class="highlight">Hospital staffing analysis</span></li>
+            </ul>
+          </div>
+          <p class="navigation-hint"><span class="vertical-nav-hint">Press ↓ for pipeline details</span></p>
+        </section>
+
+        <!-- VERTICAL: PubMed Pipeline -->
+        <section>
+          <h3>PubMed Research Summary</h3>
+          <div class="block">
+            <div class="block-title">Purpose</div>
+            <p>Generates a comprehensive research summary from PubMed articles on a specific topic.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Typical inputs</div>
+            <ul>
+              <li>Research topic or disease area</li>
+              <li>Optional: year range for articles</li>
+              <li>Optional: number of articles to include</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">Output includes</div>
+            <ul>
+              <li>Executive summary of findings</li>
+              <li>Key research trends</li>
+              <li>Relevant citations</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Patent Pipeline -->
+        <section>
+          <h3>Patent Landscape Analysis</h3>
+          <div class="block">
+            <div class="block-title">Purpose</div>
+            <p>Analyzes patent filings and trends in a specific technology domain.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Typical inputs</div>
+            <ul>
+              <li>Technology or product area</li>
+              <li>Optional: filing date range</li>
+              <li>Optional: jurisdictions to focus on</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">Output includes</div>
+            <ul>
+              <li>Patent trend analysis</li>
+              <li>Key assignees and innovators</li>
+              <li>Technology roadmap insights</li>
+            </ul>
+          </div>
+        </section>
+      </section>
+
+      <!-- ========== FORM INPUT (MAIN) ========== -->
+      <section>
+        <!-- MAIN: Filling the Form -->
+        <section>
+          <div class="step-label">Input</div>
+          <h2>Filling the Pipeline Form</h2>
+          <div class="block">
+            <div class="block-title">Typical fields</div>
+            <p>A pipeline usually asks you for:</p>
+            <ul>
+              <li>a topic or query (for example: "AI in breast cancer diagnosis")</li>
+              <li>optional filters such as years or keywords</li>
+              <li>any additional options the pipeline has defined</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">Clear and focused input</div>
+            <p>More specific topics usually generate more focused and useful reports than very broad queries.</p>
+          </div>
+          <p class="navigation-hint"><span class="vertical-nav-hint">Press ↓ for input tips</span></p>
+        </section>
+
+        <!-- VERTICAL: Input Best Practices -->
+        <section>
+          <h3>Input Best Practices</h3>
+          <div class="block">
+            <div class="block-title">Be specific</div>
+            <p>Instead of "cancer research", try "immunotherapy for melanoma". Specific queries produce more relevant results.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Use filters wisely</div>
+            <p>Limit date ranges to relevant periods and use keywords to narrow focus without being too restrictive.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Test and refine</div>
+            <p>If the first report isn't quite right, adjust your query and generate again. Each iteration improves the result.</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Common Examples -->
+        <section>
+          <h3>Example Queries</h3>
+          <div class="block">
+            <div class="block-title">Good PubMed query</div>
+            <p>"Machine learning applications in early cancer detection, 2020-2024"</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Good Patent query</div>
+            <p>"Artificial intelligence in medical imaging, filed 2018-2025, US only"</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Good Staffing query</div>
+            <p>"Nursing shortages in rural hospitals, staffing ratio analysis"</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ========== RUNNING JOBS (MAIN) ========== -->
+      <section>
+        <!-- MAIN: Running Jobs -->
+        <section>
+          <div class="step-label">Execution</div>
+          <h2>Running a Report Job</h2>
+          <div class="block">
+            <div class="block-title">Starting the job</div>
+            <p>After filling the form, use the main action button (for example <span class="highlight">Generate report</span>) to start the job.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">What happens in the background</div>
+            <p>The system:</p>
+            <ul>
+              <li>uses your default LLM profile to connect to the AI model</li>
+              <li>fetches data from the selected sources</li>
+              <li>sends relevant content to the AI model</li>
+              <li>builds a report according to the pipeline template</li>
+            </ul>
+          </div>
+          <p class="navigation-hint"><span class="vertical-nav-hint">Press ↓ for execution details</span></p>
+        </section>
+
+        <!-- VERTICAL: Job Lifecycle Part 1 -->
+        <section>
+          <h3>Job Lifecycle</h3>
+          <div class="block">
+            <div class="block-title">Step 1: Queue</div>
+            <p>Your job is submitted and queued. It will start as soon as processing capacity is available.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Step 2: Processing</div>
+            <p>Data is fetched from sources and the AI model processes it to generate the report structure.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Step 3: Completion</div>
+            <p>The report is finalized and moved to your reports list. You'll receive a notification when ready.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">What to expect</div>
+            <p>Most jobs complete within a few minutes to half an hour, depending on complexity and data volume.</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Duration Expectations -->
+        <section>
+          <h3>Expected Processing Times</h3>
+          <div class="block">
+            <div class="block-title">Quick reports (2-5 minutes)</div>
+            <p>Small focused queries with limited data sources. Example: specific patent assignee analysis.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Medium reports (5-15 minutes)</div>
+            <p>Standard queries with moderate data volume. Example: PubMed research summary with 20-30 articles.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Large reports (15-30+ minutes)</div>
+            <p>Complex queries with extensive data. Example: comprehensive hospital staffing analysis across multiple facilities.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ========== TRACKING (MAIN) ========== -->
+      <section>
+        <!-- MAIN: Tracking Status -->
+        <section>
+          <h2>Tracking Jobs and Reports</h2>
+          <div class="block">
+            <div class="block-title">Job status indicators</div>
+            <p>You will normally see statuses such as:</p>
+            <ul>
+              <li><strong>queued</strong> – waiting to be processed</li>
+              <li><strong>in progress</strong> – the system is generating the report</li>
+              <li><strong>completed</strong> – the report is ready</li>
+              <li><strong>failed</strong> – something went wrong</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">Reports list</div>
+            <p>Completed jobs appear in the reports list, where you can open and download them.</p>
+          </div>
+          <p class="navigation-hint"><span class="vertical-nav-hint">Press ↓ for status details</span></p>
+        </section>
+
+        <!-- VERTICAL: Understanding Status Part 1 -->
+        <section>
+          <h3>Job Status Guide</h3>
+          <div class="block">
+            <div class="block-title">Queued</div>
+            <p>Your job is waiting. Multiple jobs ahead may be processing. This is normal for high-load periods.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">In Progress</div>
+            <p>System is actively building your report. You can refresh to see updates. Don't close the page.</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Understanding Status Part 2 -->
+        <section>
+          <h3>Job Status (continued)</h3>
+          <div class="block">
+            <div class="block-title">Completed</div>
+            <p>Report is ready to view and download. It will stay available for future reference.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Failed</div>
+            <p>Something went wrong. Check your input parameters and try again, or contact support.</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Managing Reports -->
+        <section>
+          <h3>Managing Your Reports</h3>
+          <div class="block">
+            <div class="block-title">Organizing</div>
+            <p>Reports are typically sorted by creation date. You can filter by pipeline type or status.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Storage</div>
+            <p>Reports are stored in your account. Keep important ones by exporting/downloading them.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Sharing</div>
+            <p>Download reports in your preferred format (PDF, HTML, etc.) to share with colleagues or stakeholders.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ========== WORKING WITH REPORT (MAIN) ========== -->
+      <section>
+        <!-- MAIN: Working with Reports -->
+        <section>
+          <h2>Working with a Finished Report</h2>
+          <div class="block">
+            <div class="block-title">Opening the report</div>
+            <p>Open the report to review its sections, headings and references.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Downloading</div>
+            <p>Use the available actions to download in the supported formats (for example PDF or HTML) so you can share or archive the report.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Checking quality</div>
+            <p>Always read the report once. If something is missing or off, refine your query or filters and generate a new version.</p>
+          </div>
+          <p class="navigation-hint"><span class="vertical-nav-hint">Press ↓ for quality review tips</span></p>
+        </section>
+
+        <!-- VERTICAL: Quality Checklist Part 1 -->
+        <section>
+          <h3>Report Quality Checklist</h3>
+          <div class="block">
+            <div class="block-title">✓ Content accuracy</div>
+            <p>Do the main points and findings seem accurate based on your knowledge of the topic?</p>
+          </div>
+          <div class="block">
+            <div class="block-title">✓ Completeness</div>
+            <p>Are all major aspects of your query covered? Is anything significant missing?</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Quality Checklist Part 2 -->
+        <section>
+          <h3>Quality Checklist (continued)</h3>
+          <div class="block">
+            <div class="block-title">✓ Structure</div>
+            <p>Is the report well-organized with clear sections, headings, and logical flow?</p>
+          </div>
+          <div class="block">
+            <div class="block-title">✓ Citations</div>
+            <p>Are sources properly cited? Do references match the content they support?</p>
+          </div>
+        </section>
+
+        <!-- VERTICAL: Download Options -->
+        <section>
+          <h3>Download Formats</h3>
+          <div class="block">
+            <div class="block-title">PDF</div>
+            <p>Best for printing, archiving, and sharing. Preserves exact formatting and appearance.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">HTML</div>
+            <p>Best for web sharing and further editing. Interactive and responsive design.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">DOCX</div>
+            <p>Best for collaborative editing in Word. Allows changes and annotations.</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Markdown</div>
+            <p>Best for developers and technical users. Great for version control and automation.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ========== DASHBOARD ========== -->
+      <section>
+        <h2>Dashboard Overview</h2>
+        <div class="block">
+          <div class="block-title">Key cards</div>
+          <p>Typical summary cards may show:</p>
+          <ul>
+            <li>how many pipelines are available</li>
+            <li>how many reports have been generated</li>
+            <li>overall success or failure counts</li>
+            <li>recent activity and job statuses</li>
+          </ul>
+        </div>
+        <div class="block">
+          <div class="block-title">Navigation</div>
+          <p>Use the main navigation items (for example <span class="highlight">Profiles</span>, <span class="highlight">Pipelines</span>, <span class="highlight">Reports</span>, and any others your system has) to move between creating and reviewing reports.</p>
+        </div>
+      </section>
+
+      <!-- ========== TIPS AND BEST PRACTICES ========== -->
+      <section>
+        <h2>Practical Tips</h2>
+        <div class="block">
+          <div class="block-title">Set up profiles first</div>
+          <p>Before generating any report, create and configure your LLM profile in the Profiles section. This is a one-time setup.</p>
+        </div>
+        <div class="block">
+          <div class="block-title">Good inputs</div>
+          <p>Use clear, specific topics and sensible filters to avoid very broad or noisy reports.</p>
+        </div>
+        <div class="block">
+          <div class="block-title">Staggered jobs</div>
+          <p>For heavy workloads, avoid starting many large jobs at the same time. This keeps the system more responsive.</p>
+        </div>
+        <div class="block">
+          <div class="block-title">Feedback loop</div>
+          <p>If you notice repeated issues or missing information, share concrete examples with the admin team so pipelines can be refined.</p>
+        </div>
+      </section>
+
+      <!-- ========== RECAP ========== -->
+      <section>
+        <h2>Recap</h2>
+        <div class="block">
+          <div class="block-title">End-to-end usage</div>
+          <ol>
+            <li>Create and configure your LLM profile with API key and model choice.</li>
+            <li>Select a pipeline that matches your use case.</li>
+            <li>Provide a clear topic and any filters.</li>
+            <li>Start the job and wait for it to complete.</li>
+            <li>Open the finished report, review it, and download if needed.</li>
+          </ol>
+        </div>
+        <div class="block">
+          <div class="block-title">When to ask for help</div>
+          <p>If you see repeated failures or unexpected content, capture the pipeline, input and time, and share it with your administrator or support team.</p>
+          </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+  <script>
+    Reveal.initialize({
+      hash: true,
+      transition: 'slide',
+      width: 1200,
+      height: 700,
+      margin: 0.04,
+      center: false,
+      progress: true,
+      slideNumber: true,
+      keyboard: true,
+      touch: true,
+      overview: true,
+      help: true,
+      navigationMode: 'default'
+    });
+  </script>
+</body>
+</html>

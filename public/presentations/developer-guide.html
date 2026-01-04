@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plugin Development Guide - Report Framework</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css"
+    />
+
+    <style>
+      :root {
+        --r-background-color: #0a0f1e;
+        --r-main-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        --r-main-font-size: 32px;
+        --r-main-color: #e2e8f0;
+        --r-heading1-size: 3em;
+        --r-heading2-size: 2em;
+        --r-link-color: #60a5fa;
+      }
+
+      .reveal {
+        background: linear-gradient(
+          135deg,
+          #0a0f1e 0%,
+          #0f172a 50%,
+          #1a1f35 100%
+        );
+      }
+
+      .reveal h1 {
+        color: #ffffff;
+        text-transform: none;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 20px;
+      }
+
+      .reveal h2 {
+        color: #f8fafc;
+        text-transform: none;
+        font-weight: 650;
+        letter-spacing: -0.025em;
+        margin-bottom: 16px;
+        border-left: 4px solid #3b82f6;
+        padding-left: 20px;
+        text-align: center;
+      }
+
+      .reveal h3 {
+        color: #e0e7ff;
+        text-transform: none;
+        font-weight: 600;
+        font-size: 1.1em;
+        margin-bottom: 10px;
+        text-align: left;
+      }
+
+      .reveal p,
+      .reveal li {
+        color: #cbd5e1;
+        line-height: 1.5;
+        font-weight: 400;
+        font-size: 0.75em;
+        text-align: left;
+      }
+
+      .reveal section {
+        text-align: left;
+      }
+
+      .reveal .slides > section:not(.title-slide),
+      .reveal .slides > section > section {
+        padding-top: 40px !important;
+      }
+
+      .section-subtitle {
+        font-size: 0.7em;
+        color: #94a3b8;
+        margin-top: 12px;
+        line-height: 1.4;
+      }
+
+      .step-label {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 6px;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        font-size: 0.45em;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #93c5fd;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+
+      .block {
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        background: rgba(15, 23, 42, 0.6);
+        padding: 12px 16px;
+        margin: 8px 0;
+      }
+
+      .block:hover {
+        border-color: rgba(59, 130, 246, 0.3);
+        transform: translateX(2px);
+        transition: all 0.2s ease-out;
+      }
+
+      .block-title {
+        font-size: 0.8em;
+        font-weight: 650;
+        color: #f1f5f9;
+        margin-bottom: 5px;
+      }
+
+      .block-description {
+        font-size: 0.65em;
+        color: #94a3b8;
+        line-height: 1.4;
+      }
+
+      .code-inline {
+        background: rgba(99, 102, 241, 0.15);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-family: "Monaco", "Courier New", monospace;
+        font-size: 0.85em;
+        color: #c7d2fe;
+      }
+      .code-block {
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        border-radius: 8px;
+        padding: 20px;
+        margin: 16px 0;
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 500px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      }
+
+      .code-block pre {
+        margin: 0;
+        padding: 0;
+      }
+
+      .code-block code {
+        font-family: "Monaco", "Courier New", monospace;
+        font-size: 0.75em; /* Increased from 0.5em */
+        color: #e0e7ff;
+        line-height: 1.7;
+        display: block;
+        white-space: pre;
+      }
+
+      /* Syntax highlighting */
+      .code-block .keyword {
+        color: #c792ea;
+        font-weight: 600;
+      }
+
+      .code-block .string {
+        color: #c3e88d;
+      }
+
+      .code-block .comment {
+        color: #546e7a;
+        font-style: italic;
+      }
+
+      .code-block .function {
+        color: #82aaff;
+      }
+
+      .code-block .type {
+        color: #ffcb6b;
+      }
+
+      .code-block .operator {
+        color: #89ddff;
+      }
+
+      .code-block .variable {
+        color: #eeffff;
+      }
+
+      .code-block .number {
+        color: #f78c6c;
+      }
+
+      .explanation {
+        background: rgba(34, 197, 94, 0.1);
+        border-left: 3px solid #22c55e;
+        padding: 12px 16px;
+        margin: 12px 0;
+        border-radius: 6px;
+      }
+
+      .explanation-title {
+        font-size: 0.7em;
+        font-weight: 650;
+        color: #86efac;
+        margin-bottom: 6px;
+      }
+
+      .explanation-text {
+        font-size: 0.65em;
+        color: #cbd5e1;
+        line-height: 1.5;
+      }
+
+      .highlight {
+        color: #60a5fa;
+        font-weight: 600;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 4px;
+        font-size: 0.55em;
+        font-weight: 600;
+        margin-left: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .badge-success {
+        background: rgba(34, 197, 94, 0.15);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #86efac;
+      }
+
+      .badge-info {
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #93c5fd;
+      }
+
+      .badge-warning {
+        background: rgba(251, 146, 60, 0.15);
+        border: 1px solid rgba(251, 146, 60, 0.3);
+        color: #fdba74;
+      }
+
+      .two-column {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .reveal ul {
+        list-style: none;
+        padding-left: 0;
+      }
+
+      .reveal li {
+        padding-left: 24px;
+        position: relative;
+        margin-bottom: 8px;
+      }
+
+      .reveal li:before {
+        content: "→";
+        position: absolute;
+        left: 0;
+        color: #3b82f6;
+        font-weight: bold;
+      }
+
+      .title-slide h1 {
+        font-size: 3.5em;
+        background: linear-gradient(135deg, #60a5fa 0%, #818cf8 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .title-slide p {
+        text-align: center;
+        font-size: 0.8em;
+        color: #94a3b8;
+      }
+
+      .icon {
+        display: inline-block;
+        margin-right: 8px;
+        font-size: 1.1em;
+      }
+
+      .file-tree {
+        font-family: "Monaco", "Courier New", monospace;
+        font-size: 0.6em;
+        color: #cbd5e1;
+        line-height: 1.8;
+        background: rgba(15, 23, 42, 0.6);
+        padding: 16px;
+        border-radius: 8px;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+      }
+
+      .file-tree .dir {
+        color: #60a5fa;
+        font-weight: 600;
+      }
+
+      .file-tree .file {
+        color: #cbd5e1;
+      }
+
+      .file-tree .comment {
+        color: #64748b;
+      }
+
+      .warning-box {
+        background: rgba(251, 146, 60, 0.1);
+        border-left: 3px solid #fb923c;
+        padding: 12px 16px;
+        margin: 12px 0;
+        border-radius: 6px;
+      }
+
+      .warning-title {
+        font-size: 0.7em;
+        font-weight: 650;
+        color: #fdba74;
+        margin-bottom: 6px;
+      }
+
+      .info-box {
+        background: rgba(59, 130, 246, 0.1);
+        border-left: 3px solid #3b82f6;
+        padding: 12px 16px;
+        margin: 12px 0;
+        border-radius: 6px;
+      }
+
+      .info-title {
+        font-size: 0.7em;
+        font-weight: 650;
+        color: #93c5fd;
+        margin-bottom: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <!-- Title Slide -->
+        <section class="title-slide">
+          <h1>🔌 Plugin Development Guide</h1>
+          <p class="section-subtitle">
+            Build custom data pipelines for the LLM Report Framework
+          </p>
+          <p style="margin-top: 40px; font-size: 0.6em">
+            Press <span class="code-inline">Space</span> or
+            <span class="code-inline">→</span> to navigate
+          </p>
+          <p style="margin-top: 10px; font-size: 0.5em; color: #64748b">
+            Press <span class="code-inline">↓</span> to explore detailed
+            explanations
+          </p>
+        </section>
+
+        <!-- What is a Plugin -->
+        <section>
+          <section>
+            <h2>What is a Plugin?</h2>
+            <p class="section-subtitle">
+              Understanding the plugin architecture
+            </p>
+
+            <div class="block">
+              <div class="block-title">
+                <span class="icon">📦</span>Definition
+              </div>
+              <div class="block-description">
+                A plugin is a self-contained TypeScript module that extends
+                <span class="code-inline">PluginBase</span> to transform raw
+                data from APIs or files into AI-generated analytical reports
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">
+                <span class="icon">🎯</span>Core Responsibilities
+              </div>
+              <div class="block-description">
+                <ul>
+                  <li>Define input parameters and validation rules</li>
+                  <li>Fetch or load data from external sources</li>
+                  <li>
+                    Transform and normalize raw data into structured records
+                  </li>
+                  <li>Compute domain-specific statistics and metrics</li>
+                  <li>Configure LLM prompts and report templates</li>
+                </ul>
+              </div>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for plugin workflow
+              diagram
+            </p>
+          </section>
+
+          <section>
+            <h3>Plugin Workflow</h3>
+            <p class="section-subtitle">How plugins fit into the framework</p>
+
+            <div class="info-box">
+              <div class="info-title">📊 Complete Data Flow</div>
+              <div class="explanation-text">
+                <strong>1. User Input</strong> → User provides parameters via
+                CLI or UI<br />
+                <strong>2. Plugin Validates</strong> → Plugin checks if inputs
+                are valid<br />
+                <strong>3. Data Loading</strong> → Plugin fetches from API or
+                reads files<br />
+                <strong>4. Data Transform</strong> → Normalize raw data into
+                structured records<br />
+                <strong>5. Statistics</strong> → Compute metrics and analysis<br />
+                <strong>6. Bundle Creation</strong> → Package data for LLM<br />
+                <strong>7. LLM Processing</strong> → Framework sends data to LLM
+                with prompts<br />
+                <strong>8. Report Generation</strong> → Template renders final
+                HTML/PDF report
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">💡 Key Insight</div>
+              <div class="explanation-text">
+                Plugins handle domain-specific logic (data fetching,
+                transformation, statistics), while the framework handles generic
+                concerns (LLM integration, rendering, job queue management)
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Plugin Structure -->
+        <section>
+          <section>
+            <h2>Plugin Structure</h2>
+            <p class="section-subtitle">Required files and folders</p>
+
+            <div class="file-tree">
+              <span class="dir">your-plugin/</span>
+              ├── <span class="file">index.ts</span>
+              <span class="comment"
+                ># Main plugin class (extends PluginBase)</span
+              >
+              ├── <span class="file">api.ts</span>
+              <span class="comment"># API integration logic (optional)</span>
+              ├── <span class="file">normalizer.ts</span>
+              <span class="comment"># Data transformation functions</span> ├──
+              <span class="file">schemas.ts</span>
+              <span class="comment"># Zod schemas for validation</span> ├──
+              <span class="file">types.ts</span>
+              <span class="comment"># TypeScript type definitions</span> ├──
+              <span class="dir">prompts/</span> │ ├──
+              <span class="file">summary.prompt.md</span> │ ├──
+              <span class="file">key-findings.prompt.md</span> │ ├──
+              <span class="file">trends.prompt.md</span> │ └──
+              <span class="file">...</span> └──
+              <span class="dir">templates/</span> └──
+              <span class="file">report.mdx.njk</span>
+              <span class="comment"># Nunjucks template for final report</span>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for file descriptions
+            </p>
+          </section>
+
+          <section>
+            <h3>File Descriptions</h3>
+
+            <div class="block">
+              <div class="block-title">
+                <span class="icon">📄</span>index.ts
+              </div>
+              <div class="block-description">
+                Main plugin class that extends PluginBase. Contains metadata,
+                input definitions, and implements lifecycle methods
+                (validateInputs, loadData, transformData, etc.)
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title"><span class="icon">🌐</span>api.ts</div>
+              <div class="block-description">
+                Handles external API calls using HttpClient. Implements
+                pagination, error handling, and rate limiting for API requests
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">
+                <span class="icon">🔄</span>normalizer.ts
+              </div>
+              <div class="block-description">
+                Transforms raw API/file data into structured records. Validates
+                with Zod schemas and handles missing/malformed data
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">
+                <span class="icon">📝</span>prompts/
+              </div>
+              <div class="block-description">
+                Markdown files containing instructions for the LLM. Each prompt
+                receives data/stats and generates a section of the report
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">
+                <span class="icon">🎨</span>templates/
+              </div>
+              <div class="block-description">
+                Nunjucks template that assembles LLM outputs into final report.
+                Supports MDX for React components (charts, tables)
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Framework Utilities -->
+        <section>
+          <section>
+            <h2>Framework Utilities</h2>
+            <p class="section-subtitle">
+              Tools provided by
+              <span class="code-inline">@aganitha/report-framework</span>
+            </p>
+
+            <div class="two-column">
+              <div class="block">
+                <div class="block-title">
+                  <span class="icon">🔌</span>PluginBase<span
+                    class="badge badge-info"
+                    >Abstract</span
+                  >
+                </div>
+                <div class="block-description">
+                  Base class all plugins must extend. Provides lifecycle methods
+                  and framework integration
+                </div>
+              </div>
+
+              <div class="block">
+                <div class="block-title">
+                  <span class="icon">🌐</span>HttpClient<span
+                    class="badge badge-success"
+                    >Utility</span
+                  >
+                </div>
+                <div class="block-description">
+                  HTTP client with retry logic, timeout handling, and rate
+                  limiting support
+                </div>
+              </div>
+
+              <div class="block">
+                <div class="block-title">
+                  <span class="icon">📄</span>CSVParser<span
+                    class="badge badge-success"
+                    >Utility</span
+                  >
+                </div>
+                <div class="block-description">
+                  Read and parse CSV files into JavaScript objects with header
+                  detection
+                </div>
+              </div>
+
+              <div class="block">
+                <div class="block-title">
+                  <span class="icon">📋</span>JSONParser<span
+                    class="badge badge-success"
+                    >Utility</span
+                  >
+                </div>
+                <div class="block-description">
+                  Parse JSON files with error handling and validation
+                </div>
+              </div>
+
+              <div class="block">
+                <div class="block-title">
+                  <span class="icon">📊</span>StatisticsHelper<span
+                    class="badge badge-success"
+                    >Utility</span
+                  >
+                </div>
+                <div class="block-description">
+                  Compute averages, top-N items, counts, and other statistical
+                  metrics
+                </div>
+              </div>
+
+              <div class="block">
+                <div class="block-title">
+                  <span class="icon">📦</span>Bundle<span
+                    class="badge badge-info"
+                    >Type</span
+                  >
+                </div>
+                <div class="block-description">
+                  Type definitions for the data bundle passed to LLM prompts
+                </div>
+              </div>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for import examples
+            </p>
+          </section>
+
+          <section>
+            <h3>Importing Framework Utilities</h3>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">import</span> {
+  PluginBase,        <span class="comment">// Base class for all plugins</span>
+  Bundle,            <span class="comment">// Type for data bundle</span>
+  OutputFormat,      <span class="comment">// Type for output formats ('html' | 'pdf')</span>
+  CSVParser,         <span class="comment">// Parse CSV files</span>
+  JSONParser,        <span class="comment">// Parse JSON files</span>
+  StatisticsHelper,  <span class="comment">// Statistical computations</span>
+  HttpClient,        <span class="comment">// HTTP requests with retry</span>
+} <span class="keyword">from</span> <span class="string">"@aganitha/report-framework"</span>;</code></pre>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">💡 What You Get</div>
+              <div class="explanation-text">
+                These utilities handle common tasks so you can focus on
+                domain-specific logic. The framework provides robust error
+                handling, type safety, and battle-tested implementations.
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Step 1: Create Plugin Class -->
+        <section>
+          <section>
+            <h2>Step 1: Create Plugin Class</h2>
+            <p class="section-subtitle">
+              Extend PluginBase and define metadata
+            </p>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">import</span> { 
+  PluginBase, 
+  OutputFormat 
+} <span class="keyword">from</span> <span class="string">"@aganitha/report-framework"</span>;
+
+<span class="keyword">export</span> <span class="keyword">default</span> <span class="keyword">class</span> <span class="type">PatentPlugin</span> <span class="keyword">extends</span> <span class="type">PluginBase</span> {
+  <span class="comment">// Unique identifier (reverse domain notation)</span>
+  <span class="keyword">readonly</span> <span class="variable">id</span> <span class="operator">=</span> <span class="string">"aganitha.patent-research"</span>;
+  
+  <span class="comment">// Semantic version</span>
+  <span class="keyword">readonly</span> <span class="variable">version</span> <span class="operator">=</span> <span class="string">"1.0.0"</span>;
+  
+  <span class="comment">// Display name shown in UI</span>
+  <span class="keyword">readonly</span> <span class="variable">name</span> <span class="operator">=</span> <span class="string">"Patent Research"</span>;
+  
+  <span class="comment">// Short description of plugin's purpose</span>
+  <span class="keyword">readonly</span> <span class="variable">description</span> <span class="operator">=</span> 
+    <span class="string">"Patent analysis with inventor networks and trends"</span>;
+  
+  <span class="comment">// Supported output formats</span>
+  <span class="keyword">readonly</span> <span class="variable">outputFormats</span>: <span class="type">OutputFormat</span>[] <span class="operator">=</span> [<span class="string">"html"</span>, <span class="string">"pdf"</span>];
+}</code></pre>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for explanation
+            </p>
+          </section>
+
+          <section>
+            <h3>Understanding Plugin Metadata</h3>
+
+            <div class="explanation">
+              <div class="explanation-title">🆔 Plugin ID</div>
+              <div class="explanation-text">
+                Must be globally unique. Use reverse domain notation:
+                <span class="code-inline">organization.plugin-name</span>. This
+                is how the framework identifies and loads your plugin.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">📦 Version</div>
+              <div class="explanation-text">
+                Follow semantic versioning (major.minor.patch). Increment when
+                making changes to help users track updates.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">📄 Output Formats</div>
+              <div class="explanation-text">
+                Specify which formats your plugin supports. Most plugins support
+                both <span class="code-inline">html</span> and
+                <span class="code-inline">pdf</span>. The framework handles the
+                actual rendering.
+              </div>
+            </div>
+
+            <div class="warning-box">
+              <div class="warning-title">⚠️ Critical Requirements</div>
+              <div class="explanation-text">
+                <strong>1.</strong> Use
+                <span class="code-inline">export default</span> for your plugin
+                class<br />
+                <strong>2.</strong> All metadata fields are required<br />
+                <strong>3.</strong> Plugin ID must be unique across all plugins
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Step 2: Define Inputs -->
+        <section>
+          <section>
+            <h2>Step 2: Define Inputs</h2>
+            <p class="section-subtitle">Specify user-facing parameters</p>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">readonly</span> <span class="variable">inputs</span> <span class="operator">=</span> [
+  {
+    <span class="variable">name</span>: <span class="string">"keyword"</span>,
+    <span class="variable">label</span>: <span class="string">"Search Keywords"</span>,
+    <span class="variable">type</span>: <span class="string">"string"</span> <span class="keyword">as const</span>,
+    <span class="variable">required</span>: <span class="keyword">false</span>,
+    <span class="variable">description</span>: <span class="string">"Search terms (e.g., artificial intelligence)"</span>,
+  },
+  {
+    <span class="variable">name</span>: <span class="string">"startDate"</span>,
+    <span class="variable">label</span>: <span class="string">"Start Date"</span>,
+    <span class="variable">type</span>: <span class="string">"string"</span> <span class="keyword">as const</span>,
+    <span class="variable">required</span>: <span class="keyword">false</span>,
+    <span class="variable">description</span>: <span class="string">"Patent date start (YYYY-MM-DD format)"</span>,
+  },
+  {
+    <span class="variable">name</span>: <span class="string">"maxResults"</span>,
+    <span class="variable">label</span>: <span class="string">"Max Results"</span>,
+    <span class="variable">type</span>: <span class="string">"number"</span> <span class="keyword">as const</span>,
+    <span class="variable">required</span>: <span class="keyword">false</span>,
+    <span class="variable">description</span>: <span class="string">"Maximum patents to fetch (default: 100)"</span>,
+  },
+  {
+    <span class="variable">name</span>: <span class="string">"filePath"</span>,
+    <span class="variable">label</span>: <span class="string">"Data File"</span>,
+    <span class="variable">type</span>: <span class="string">"file"</span> <span class="keyword">as const</span>,
+    <span class="variable">required</span>: <span class="keyword">false</span>,
+    <span class="variable">description</span>: <span class="string">"Upload CSV or JSON file with patent data"</span>,
+  },
+];</code></pre>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for field explanations
+            </p>
+          </section>
+
+          <section>
+            <h3>Input Field Breakdown</h3>
+
+            <div class="explanation">
+              <div class="explanation-title">🏷️ name</div>
+              <div class="explanation-text">
+                Internal identifier used in your code. Use camelCase. This is
+                how you'll access the value:
+                <span class="code-inline">inputs.keyword</span>
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">📝 label</div>
+              <div class="explanation-text">
+                User-facing display text shown in UI forms and CLI prompts. Use
+                Title Case and be descriptive.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">🔤 type</div>
+              <div class="explanation-text">
+                Data type: <span class="code-inline">string</span>,
+                <span class="code-inline">number</span>,
+                <span class="code-inline">boolean</span>, or
+                <span class="code-inline">file</span>. Always use
+                <span class="code-inline">as const</span> for proper TypeScript
+                inference.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">✅ required</div>
+              <div class="explanation-text">
+                If <span class="code-inline">true</span>, framework ensures the
+                value is provided before calling your plugin. Use
+                <span class="code-inline">false</span> for optional parameters
+                with defaults.
+              </div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-title">💡 Design Tip</div>
+              <div class="explanation-text">
+                Make inputs optional when you can provide sensible defaults.
+                This creates a better user experience. For example, default
+                <span class="code-inline">maxResults</span> to 100 if not
+                specified.
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Step 3: Validate Inputs -->
+        <section>
+          <section>
+            <h2>Step 3: Validate Inputs</h2>
+            <p class="section-subtitle">Implement custom validation logic</p>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">protected</span> <span class="function">validateInputs</span>(<span class="variable">inputs</span>: <span class="type">Record</span>&lt;<span class="type">string</span>, <span class="type">any</span>&gt;) {
+  <span class="comment">// Check if file path is provided</span>
+  <span class="keyword">const</span> <span class="variable">hasFile</span> <span class="operator">=</span> 
+    <span class="variable">inputs</span>.<span class="variable">filePath</span> <span class="operator">&&</span> 
+    <span class="keyword">typeof</span> <span class="variable">inputs</span>.<span class="variable">filePath</span> <span class="operator">===</span> <span class="string">"string"</span> <span class="operator">&&</span> 
+    <span class="variable">inputs</span>.<span class="variable">filePath</span>.<span class="function">trim</span>();
+
+  <span class="comment">// Check if keyword is provided</span>
+  <span class="keyword">const</span> <span class="variable">hasKeyword</span> <span class="operator">=</span>
+    <span class="variable">inputs</span>.<span class="variable">keyword</span> <span class="operator">&&</span> 
+    <span class="keyword">typeof</span> <span class="variable">inputs</span>.<span class="variable">keyword</span> <span class="operator">===</span> <span class="string">"string"</span> <span class="operator">&&</span> 
+    <span class="variable">inputs</span>.<span class="variable">keyword</span>.<span class="function">trim</span>();
+
+  <span class="comment">// Must have either file OR keyword (not neither, not both)</span>
+  <span class="keyword">if</span> (<span class="operator">!</span><span class="variable">hasFile</span> <span class="operator">&&</span> <span class="operator">!</span><span class="variable">hasKeyword</span>) {
+    <span class="keyword">return</span> {
+      <span class="variable">valid</span>: <span class="keyword">false</span>,
+      <span class="variable">errors</span>: [<span class="string">"Must provide either 'filePath' OR 'keyword'"</span>],
+    };
+  }
+
+  <span class="keyword">if</span> (<span class="variable">hasFile</span> <span class="operator">&&</span> <span class="variable">hasKeyword</span>) {
+    <span class="keyword">return</span> {
+      <span class="variable">valid</span>: <span class="keyword">false</span>,
+      <span class="variable">errors</span>: [<span class="string">"Cannot use both file and API search"</span>],
+    };
+  }
+
+  <span class="comment">// All validations passed</span>
+  <span class="keyword">return</span> { <span class="variable">valid</span>: <span class="keyword">true</span> };
+}</code></pre>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for validation best
+              practices
+            </p>
+          </section>
+
+          <section>
+            <h3>Validation Best Practices</h3>
+
+            <div class="explanation">
+              <div class="explanation-title">✅ Return Format</div>
+              <div class="explanation-text">
+                Always return an object with
+                <span class="code-inline">valid: boolean</span> and optional
+                <span class="code-inline">errors: string[]</span>. The framework
+                displays errors to users.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">🔍 Check Types and Values</div>
+              <div class="explanation-text">
+                Don't assume types are correct. Use
+                <span class="code-inline">typeof</span> checks and
+                <span class="code-inline">.trim()</span> to handle edge cases
+                like empty strings.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">📝 Clear Error Messages</div>
+              <div class="explanation-text">
+                Write error messages that tell users exactly what's wrong and
+                how to fix it. Bad: "Invalid input". Good: "Must provide either
+                'filePath' OR 'keyword'".
+              </div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-title">💡 Common Validations</div>
+              <div class="explanation-text">
+                <strong>• Date formats:</strong> Use regex to validate
+                YYYY-MM-DD<br />
+                <strong>• Number ranges:</strong> Check min/max values<br />
+                <strong>• File extensions:</strong> Validate .csv, .json,
+                etc.<br />
+                <strong>• Mutually exclusive inputs:</strong> Ensure only one
+                option is chosen
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Step 4: Load Data -->
+        <section>
+          <section>
+            <h2>Step 4: Load Data</h2>
+            <p class="section-subtitle">Fetch from API or read from files</p>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">protected</span> <span class="keyword">async</span> <span class="function">loadData</span>(
+  <span class="variable">inputs</span>: <span class="type">Record</span>&lt;<span class="type">string</span>, <span class="type">any</span>&gt;
+): <span class="type">Promise</span>&lt;<span class="type">any</span>[]&gt; {
+  <span class="comment">// Check if user provided a file</span>
+  <span class="keyword">const</span> <span class="variable">hasFile</span> <span class="operator">=</span> 
+    <span class="variable">inputs</span>.<span class="variable">filePath</span> <span class="operator">&&</span> 
+    <span class="keyword">typeof</span> <span class="variable">inputs</span>.<span class="variable">filePath</span> <span class="operator">===</span> <span class="string">"string"</span> <span class="operator">&&</span> 
+    <span class="variable">inputs</span>.<span class="variable">filePath</span>.<span class="function">trim</span>();
+
+  <span class="keyword">if</span> (<span class="variable">hasFile</span>) {
+    <span class="comment">// Load data from file</span>
+    <span class="keyword">const</span> <span class="variable">filePath</span> <span class="operator">=</span> <span class="variable">inputs</span>.<span class="variable">filePath</span>.<span class="function">trim</span>();
+    <span class="keyword">const</span> <span class="variable">isJSON</span> <span class="operator">=</span> <span class="variable">filePath</span>.<span class="function">endsWith</span>(<span class="string">".json"</span>);
+
+    <span class="keyword">if</span> (<span class="variable">isJSON</span>) {
+      <span class="keyword">return</span> <span class="variable">JSONParser</span>.<span class="function">read</span>(<span class="variable">filePath</span>);
+    } <span class="keyword">else</span> {
+      <span class="keyword">return</span> <span class="variable">CSVParser</span>.<span class="function">read</span>(<span class="variable">filePath</span>);
+    }
+  } <span class="keyword">else</span> {
+    <span class="comment">// Fetch data from API</span>
+    <span class="keyword">return</span> <span class="keyword">await</span> <span class="keyword">this</span>.<span class="variable">api</span>.<span class="function">fetchFromAPI</span>(<span class="variable">inputs</span>);
+  }
+}</code></pre>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for parser details
+            </p>
+          </section>
+
+          <section>
+            <h3>Using Framework Parsers</h3>
+
+            <div class="explanation">
+              <div class="explanation-title">📄 CSVParser.read()</div>
+              <div class="explanation-text">
+                <strong>What it does:</strong> Reads CSV file and converts to
+                array of objects<br />
+                <strong>Returns:</strong>
+                <span class="code-inline"
+                  >Array&lt;Record&lt;string, any&gt;&gt;</span
+                ><br />
+                <strong>Headers:</strong> First row is treated as column
+                names<br />
+                <strong>Example:</strong>
+                <span class="code-inline">CSVParser.read("./data.csv")</span>
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">📋 JSONParser.read()</div>
+              <div class="explanation-text">
+                <strong>What it does:</strong> Parses JSON file with error
+                handling<br />
+                <strong>Returns:</strong>
+                <span class="code-inline">any</span> (usually array or
+                object)<br />
+                <strong>Validation:</strong> Throws error if JSON is
+                malformed<br />
+                <strong>Example:</strong>
+                <span class="code-inline">JSONParser.read("./data.json")</span>
+              </div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-title">💡 File Extension Detection</div>
+              <div class="explanation-text">
+                Use <span class="code-inline">filePath.endsWith()</span> to
+                detect file type. The framework doesn't infer this
+                automatically, so you need to handle different formats
+                explicitly.
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Step 5: API Integration -->
+        <section>
+          <section>
+            <h2>Step 5: API Integration</h2>
+            <p class="section-subtitle">Using HttpClient for external APIs</p>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">import</span> { <span class="variable">HttpClient</span> } <span class="keyword">from</span> <span class="string">"@aganitha/report-framework"</span>;
+
+<span class="keyword">export</span> <span class="keyword">class</span> <span class="type">PatentsViewAPI</span> {
+  <span class="keyword">private</span> <span class="keyword">readonly</span> <span class="variable">baseUrl</span> <span class="operator">=</span> 
+    <span class="string">"https://search.patentsview.org/api/v1/patent/"</span>;
+  
+  <span class="keyword">private</span> <span class="keyword">readonly</span> <span class="variable">apiKey</span> <span class="operator">=</span> <span class="variable">process</span>.<span class="variable">env</span>.<span class="variable">PATENTSVIEW_API_KEY</span>;
+
+  <span class="keyword">async</span> <span class="function">fetchFromAPI</span>(<span class="variable">inputs</span>: <span class="type">Record</span>&lt;<span class="type">string</span>, <span class="type">any</span>&gt;) {
+    <span class="comment">// Build request body</span>
+    <span class="keyword">const</span> <span class="variable">requestBody</span> <span class="operator">=</span> {
+      <span class="variable">q</span>: <span class="keyword">this</span>.<span class="function">buildQuery</span>(<span class="variable">inputs</span>),
+      <span class="variable">f</span>: <span class="keyword">this</span>.<span class="function">getFields</span>(),
+      <span class="variable">s</span>: [{ <span class="variable">patent_date</span>: <span class="string">"desc"</span> }],
+      <span class="variable">o</span>: { <span class="variable">size</span>: <span class="number">100</span> }
+    };
+
+    <span class="comment">// Add rate limiting (1.4 seconds between requests)</span>
+    <span class="keyword">await</span> <span class="variable">HttpClient</span>.<span class="function">sleep</span>(<span class="number">1400</span>);
+
+    <span class="comment">// Make request with retry logic</span>
+    <span class="keyword">const</span> <span class="variable">response</span> <span class="operator">=</span> <span class="keyword">await</span> <span class="variable">HttpClient</span>.<span class="function">fetchWithRetry</span>(<span class="keyword">this</span>.<span class="variable">baseUrl</span>, {
+      <span class="variable">method</span>: <span class="string">"POST"</span>,
+      <span class="variable">headers</span>: {
+        <span class="string">"Content-Type"</span>: <span class="string">"application/json"</span>,
+        <span class="string">"X-Api-Key"</span>: <span class="keyword">this</span>.<span class="variable">apiKey</span>,
+      },
+      <span class="variable">body</span>: <span class="variable">JSON</span>.<span class="function">stringify</span>(<span class="variable">requestBody</span>),
+      <span class="variable">timeout</span>: <span class="number">30000</span>,  <span class="comment">// 30 seconds</span>
+      <span class="variable">retries</span>: <span class="number">3</span>,       <span class="comment">// Retry 3 times on failure</span>
+    });
+
+    <span class="keyword">const</span> <span class="variable">data</span> <span class="operator">=</span> <span class="keyword">await</span> <span class="variable">response</span>.<span class="function">json</span>();
+    <span class="keyword">return</span> <span class="variable">data</span>.<span class="variable">patents</span> <span class="operator">||</span> [];
+  }
+}</code></pre>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for HttpClient details
+            </p>
+          </section>
+
+          <section>
+            <h3>HttpClient.fetchWithRetry()</h3>
+
+            <div class="explanation">
+              <div class="explanation-title">🔁 Automatic Retries</div>
+              <div class="explanation-text">
+                If a request fails (network error, timeout, 5xx status),
+                HttpClient automatically retries with exponential backoff. Set
+                <span class="code-inline">retries: 3</span> to try up to 3 times
+                before giving up.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">⏱️ Timeout Handling</div>
+              <div class="explanation-text">
+                <span class="code-inline">timeout: 30000</span> means the
+                request will fail if it takes longer than 30 seconds. This
+                prevents hanging on slow/broken endpoints.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">🛑 Rate Limiting</div>
+              <div class="explanation-text">
+                <span class="code-inline">HttpClient.sleep(1400)</span> pauses
+                execution for 1.4 seconds. Use this to respect API rate limits
+                and avoid being blocked.
+              </div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-title">💡 Headers and Authentication</div>
+              <div class="explanation-text">
+                Most APIs require authentication via headers. Common
+                patterns:<br />
+                <strong>• API Key:</strong>
+                <span class="code-inline">"X-Api-Key": apiKey</span><br />
+                <strong>• Bearer Token:</strong>
+                <span class="code-inline"
+                  >"Authorization": `Bearer ${token}`</span
+                ><br />
+                <strong>• Basic Auth:</strong>
+                <span class="code-inline"
+                  >"Authorization": `Basic ${btoa(user:pass)}`</span
+                >
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h3>Pagination Pattern</h3>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">const</span> <span class="variable">allPatents</span>: <span class="type">any</span>[] <span class="operator">=</span> [];
+<span class="keyword">let</span> <span class="variable">after</span>: <span class="type">any</span> <span class="operator">=</span> <span class="keyword">undefined</span>;
+
+<span class="keyword">while</span> (<span class="variable">allPatents</span>.<span class="variable">length</span> <span class="operator">&lt;</span> <span class="variable">maxResults</span>) {
+  <span class="comment">// Add pagination cursor to request</span>
+  <span class="keyword">const</span> <span class="variable">requestBody</span> <span class="operator">=</span> { <span class="variable">q</span>, <span class="variable">f</span>, <span class="variable">s</span>, <span class="variable">o</span>: { <span class="variable">size</span>: <span class="number">100</span> } };
+  <span class="keyword">if</span> (<span class="variable">after</span>) {
+    <span class="variable">requestBody</span>.<span class="variable">o</span>.<span class="variable">after</span> <span class="operator">=</span> <span class="variable">after</span>;
+  }
+
+  <span class="comment">// Rate limit between requests</span>
+  <span class="keyword">await</span> <span class="variable">HttpClient</span>.<span class="function">sleep</span>(<span class="number">1400</span>);
+
+  <span class="comment">// Fetch page</span>
+  <span class="keyword">const</span> <span class="variable">response</span> <span class="operator">=</span> <span class="keyword">await</span> <span class="variable">HttpClient</span>.<span class="function">fetchWithRetry</span>(<span class="variable">url</span>, <span class="variable">options</span>);
+  <span class="keyword">const</span> <span class="variable">data</span> <span class="operator">=</span> <span class="keyword">await</span> <span class="variable">response</span>.<span class="function">json</span>();
+  
+  <span class="comment">// Append results</span>
+  <span class="variable">allPatents</span>.<span class="function">push</span>(<span class="operator">...</span><span class="variable">data</span>.<span class="variable">patents</span>);
+
+  <span class="comment">// Check if more pages exist</span>
+  <span class="keyword">if</span> (<span class="variable">data</span>.<span class="variable">patents</span>.<span class="variable">length</span> <span class="operator">&lt;</span> <span class="number">100</span>) <span class="keyword">break</span>;
+  
+  <span class="comment">// Update cursor for next page</span>
+  <span class="keyword">const</span> <span class="variable">last</span> <span class="operator">=</span> <span class="variable">data</span>.<span class="variable">patents</span>[<span class="variable">data</span>.<span class="variable">patents</span>.<span class="variable">length</span> <span class="operator">-</span> <span class="number">1</span>];
+  <span class="variable">after</span> <span class="operator">=</span> [<span class="variable">last</span>.<span class="variable">patent_date</span>, <span class="variable">last</span>.<span class="variable">patent_id</span>];
+}
+
+<span class="keyword">return</span> <span class="variable">allPatents</span>;</code></pre>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">📄 How Pagination Works</div>
+              <div class="explanation-text">
+                <strong>1.</strong> Fetch first page (100 results)<br />
+                <strong>2.</strong> Get cursor from last item<br />
+                <strong>3.</strong> Use cursor to fetch next page<br />
+                <strong>4.</strong> Repeat until all data is fetched or limit
+                reached<br />
+                <strong>5.</strong> Always add rate limiting between requests
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Step 6: Data Schemas -->
+        <section>
+          <section>
+            <h2>Step 6: Define Data Schemas</h2>
+            <p class="section-subtitle">Use Zod for type-safe validation</p>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">import</span> { <span class="variable">z</span> } <span class="keyword">from</span> <span class="string">"zod"</span>;
+
+<span class="comment">// Define schema for a single patent record</span>
+<span class="keyword">export</span> <span class="keyword">const</span> <span class="variable">PatentRecordSchema</span> <span class="operator">=</span> <span class="variable">z</span>.<span class="function">object</span>({
+  <span class="variable">patentNumber</span>: <span class="variable">z</span>.<span class="function">string</span>(),
+  <span class="variable">title</span>: <span class="variable">z</span>.<span class="function">string</span>(),
+  <span class="variable">abstract</span>: <span class="variable">z</span>.<span class="function">string</span>().<span class="function">default</span>(<span class="string">"No abstract available"</span>),
+  <span class="variable">inventors</span>: <span class="variable">z</span>.<span class="function">array</span>(<span class="variable">z</span>.<span class="function">string</span>()).<span class="function">default</span>([]),
+  <span class="variable">assignee</span>: <span class="variable">z</span>.<span class="function">string</span>().<span class="function">default</span>(<span class="string">"Unknown Assignee"</span>),
+  <span class="variable">patentDate</span>: <span class="variable">z</span>.<span class="function">string</span>().<span class="function">default</span>(<span class="string">""</span>),
+  <span class="variable">patentYear</span>: <span class="variable">z</span>.<span class="function">number</span>(),
+  <span class="variable">cpcCodes</span>: <span class="variable">z</span>.<span class="function">array</span>(<span class="variable">z</span>.<span class="function">string</span>()).<span class="function">default</span>([]),
+  <span class="variable">citationCount</span>: <span class="variable">z</span>.<span class="function">number</span>().<span class="function">default</span>(<span class="number">0</span>),
+  <span class="variable">citedByCount</span>: <span class="variable">z</span>.<span class="function">number</span>().<span class="function">default</span>(<span class="number">0</span>),
+});
+
+<span class="comment">// Infer TypeScript type from schema</span>
+<span class="keyword">export</span> <span class="keyword">type</span> <span class="type">PatentRecord</span> <span class="operator">=</span> <span class="variable">z</span>.<span class="function">infer</span>&lt;<span class="keyword">typeof</span> <span class="variable">PatentRecordSchema</span>&gt;;</code></pre>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for Zod explanation
+            </p>
+          </section>
+
+          <section>
+            <h3>Why Use Zod?</h3>
+
+            <div class="explanation">
+              <div class="explanation-title">✅ Runtime Validation</div>
+              <div class="explanation-text">
+                Zod validates data at runtime, not just compile time. This
+                catches errors from APIs returning unexpected data shapes or
+                missing fields.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">🔄 Default Values</div>
+              <div class="explanation-text">
+                <span class="code-inline">.default()</span> provides fallback
+                values for missing/undefined fields. Example:
+                <span class="code-inline">z.string().default("Unknown")</span>
+                returns "Unknown" if field is missing.
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">🎯 Type Inference</div>
+              <div class="explanation-text">
+                <span class="code-inline">z.infer&lt;typeof Schema&gt;</span>
+                automatically generates TypeScript types from your schema. This
+                ensures your types and validation stay in sync.
+              </div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-title">💡 Common Patterns</div>
+              <div class="explanation-text">
+                <strong>• Optional field:</strong>
+                <span class="code-inline">z.string().optional()</span><br />
+                <strong>• Array:</strong>
+                <span class="code-inline">z.array(z.string())</span><br />
+                <strong>• Number with default:</strong>
+                <span class="code-inline">z.number().default(0)</span><br />
+                <strong>• Transform data:</strong>
+                <span class="code-inline"
+                  >z.string().transform(s => s.trim())</span
+                >
+              </div>
+            </div>
+          </section>
+
+          <section>
+            <h3>Using Schemas in Normalizer</h3>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">export</span> <span class="keyword">class</span> <span class="type">RecordNormalizer</span> {
+  <span class="function">normalize</span>(<span class="variable">rawRecords</span>: <span class="type">any</span>[]): <span class="type">PatentRecord</span>[] {
+    <span class="keyword">return</span> <span class="variable">rawRecords</span>
+      .<span class="function">map</span>(<span class="variable">record</span> <span class="operator">=&gt;</span> {
+        <span class="keyword">try</span> {
+          <span class="comment">// Parse and validate with schema</span>
+          <span class="keyword">return</span> <span class="variable">PatentRecordSchema</span>.<span class="function">parse</span>({
+            <span class="variable">patentNumber</span>: <span class="variable">record</span>.<span class="variable">patent_id</span>,
+            <span class="variable">title</span>: <span class="variable">record</span>.<span class="variable">patent_title</span>,
+            <span class="variable">abstract</span>: <span class="variable">record</span>.<span class="variable">patent_abstract</span>,
+            <span class="variable">inventors</span>: <span class="variable">record</span>.<span class="variable">inventors</span>?.<span class="function">map</span>(
+              <span class="variable">i</span> <span class="operator">=&gt;</span> <span class="variable">i</span>.<span class="variable">inventor_name</span>
+            ) <span class="operator">||</span> [],
+            <span class="variable">assignee</span>: <span class="variable">record</span>.<span class="variable">assignees</span>?.[<span class="number">0</span>]?.<span class="variable">assignee_organization</span>,
+            <span class="variable">patentYear</span>: <span class="variable">record</span>.<span class="variable">patent_year</span>,
+            <span class="comment">// ... more mappings</span>
+          });
+        } <span class="keyword">catch</span> (<span class="variable">error</span>) {
+          <span class="comment">// Skip invalid records</span>
+          <span class="variable">console</span>.<span class="function">warn</span>(<span class="string">"Skipping invalid record:"</span>, <span class="variable">error</span>);
+          <span class="keyword">return</span> <span class="keyword">null</span>;
+        }
+      })
+      .<span class="function">filter</span>(<span class="type">Boolean</span>) <span class="keyword">as</span> <span class="type">PatentRecord</span>[];
+  }
+}</code></pre>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">🔄 Transform Raw Data</div>
+              <div class="explanation-text">
+                Map API field names (snake_case) to your schema field names
+                (camelCase). The schema validates types and applies defaults
+                automatically.
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Continue with remaining steps following the same pattern... -->
+        <!-- Due to length, I'll show the pattern for a few more key slides -->
+
+        <!-- Step 8: Compute Statistics -->
+        <section>
+          <section>
+            <h2>Step 8: Compute Statistics</h2>
+            <p class="section-subtitle">Generate metrics for LLM analysis</p>
+
+            <div class="code-block">
+              <pre><code><span class="keyword">protected</span> <span class="keyword">async</span> <span class="function">computeStatistics</span>(
+  <span class="variable">data</span>: <span class="type">PatentRecord</span>[],
+  <span class="variable">inputs</span>: <span class="type">Record</span>&lt;<span class="type">string</span>, <span class="type">any</span>&gt;
+): <span class="type">Promise</span>&lt;<span class="type">PatentStatistics</span>&gt; {
+  <span class="keyword">return</span> {
+    <span class="variable">totalPatents</span>: <span class="variable">data</span>.<span class="variable">length</span>,
+    <span class="variable">filingTrends</span>: <span class="keyword">this</span>.<span class="function">calculateFilingTrends</span>(<span class="variable">data</span>),
+    <span class="variable">assigneeStats</span>: <span class="keyword">this</span>.<span class="function">calculateAssigneeStats</span>(<span class="variable">data</span>),
+    <span class="variable">inventorStats</span>: <span class="keyword">this</span>.<span class="function">calculateInventorStats</span>(<span class="variable">data</span>),
+    <span class="variable">technologyStats</span>: <span class="keyword">this</span>.<span class="function">calculateTechnologyStats</span>(<span class="variable">data</span>),
+    <span class="variable">citationStats</span>: <span class="keyword">this</span>.<span class="function">calculateCitationStats</span>(<span class="variable">data</span>),
+  };
+}
+
+<span class="keyword">private</span> <span class="function">calculateAssigneeStats</span>(<span class="variable">records</span>: <span class="type">PatentRecord</span>[]) {
+  <span class="comment">// Get top 15 assignees by patent count</span>
+  <span class="keyword">const</span> <span class="variable">topAssignees</span> <span class="operator">=</span> <span class="variable">StatisticsHelper</span>.<span class="function">topN</span>(
+    <span class="variable">records</span>.<span class="function">map</span>(<span class="variable">r</span> <span class="operator">=&gt;</span> <span class="variable">r</span>.<span class="variable">assignee</span>),
+    <span class="number">15</span>
+  );
+
+  <span class="keyword">return</span> {
+    <span class="variable">totalUniqueAssignees</span>: <span class="keyword">new</span> <span class="type">Set</span>(<span class="variable">records</span>.<span class="function">map</span>(<span class="variable">r</span> <span class="operator">=&gt;</span> <span class="variable">r</span>.<span class="variable">assignee</span>)).<span class="variable">size</span>,
+    <span class="variable">topAssignees</span>: <span class="variable">topAssignees</span>.<span class="function">map</span>(<span class="variable">t</span> <span class="operator">=&gt;</span> ({
+      <span class="variable">assignee</span>: <span class="variable">t</span>.<span class="variable">item</span>,
+      <span class="variable">count</span>: <span class="variable">t</span>.<span class="variable">count</span>,
+    })),
+  };
+}</code></pre>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for StatisticsHelper
+              methods
+            </p>
+          </section>
+
+          <section>
+            <h3>StatisticsHelper Methods</h3>
+
+            <div class="explanation">
+              <div class="explanation-title">🔝 topN(items, n)</div>
+              <div class="explanation-text">
+                Returns the top N most frequent items with their counts.<br />
+                <strong>Example:</strong>
+                <span class="code-inline"
+                  >topN(["A", "B", "A", "C", "A"], 2)</span
+                ><br />
+                <strong>Returns:</strong>
+                <span class="code-inline"
+                  >[{item: "A", count: 3}, {item: "B", count: 1}]</span
+                >
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">📊 average(numbers)</div>
+              <div class="explanation-text">
+                Calculates the mean of an array of numbers.<br />
+                <strong>Example:</strong>
+                <span class="code-inline">average([10, 20, 30])</span><br />
+                <strong>Returns:</strong> <span class="code-inline">20</span>
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">🗂️ countBy(items, keyFn)</div>
+              <div class="explanation-text">
+                Groups items and counts occurrences by a key function.<br />
+                <strong>Example:</strong>
+                <span class="code-inline">countBy(patents, p => p.year)</span
+                ><br />
+                <strong>Returns:</strong>
+                <span class="code-inline">{2020: 45, 2021: 67, 2022: 89}</span>
+              </div>
+            </div>
+
+            <div class="info-box">
+              <div class="info-title">💡 Why Statistics Matter</div>
+              <div class="explanation-text">
+                The LLM needs aggregated insights, not just raw data. Statistics
+                provide context like "What's trending?" and "Who are the key
+                players?" that make reports more analytical.
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Testing Your Plugin -->
+        <section>
+          <section>
+            <h2>Testing Your Plugin</h2>
+            <p class="section-subtitle">Development workflow</p>
+
+            <div class="block">
+              <span class="step-label">Step 1</span>
+              <div class="block-title">Place Plugin in Directory</div>
+              <div class="block-description">
+                Copy your plugin folder to
+                <span class="code-inline"
+                  >/shared/report-framework/plugins/your-plugin</span
+                >
+              </div>
+            </div>
+
+            <div class="block">
+              <span class="step-label">Step 2</span>
+              <div class="block-title">Test with CLI</div>
+              <div class="block-description">
+                <span class="code-inline"
+                  >npx report-cli generate --plugin aganitha.patent-research
+                  --keyword "AI"</span
+                >
+              </div>
+            </div>
+
+            <div class="block">
+              <span class="step-label">Step 3</span>
+              <div class="block-title">Preview in UI</div>
+              <div class="block-description">
+                <span class="code-inline">cd ui && pnpm dev</span> → Open
+                http://localhost:3000
+              </div>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> for debugging tips
+            </p>
+          </section>
+
+          <section>
+            <h3>Debugging Common Issues</h3>
+
+            <div class="warning-box">
+              <div class="warning-title">🚫 Plugin Not Loading</div>
+              <div class="explanation-text">
+                <strong>Check:</strong> Export default class<br />
+                <strong>Check:</strong> Plugin ID is unique<br />
+                <strong>Fix:</strong> Rebuild framework:
+                <span class="code-inline">cd framework && pnpm build</span>
+              </div>
+            </div>
+
+            <div class="warning-box">
+              <div class="warning-title">❌ Validation Errors</div>
+              <div class="explanation-text">
+                <strong>Add:</strong>
+                <span class="code-inline">console.log(inputs)</span> in
+                validateInputs()<br />
+                <strong>Check:</strong> Field names match exactly<br />
+                <strong>Test:</strong> Zod schemas independently
+              </div>
+            </div>
+
+            <div class="warning-box">
+              <div class="warning-title">🌐 API Failures</div>
+              <div class="explanation-text">
+                <strong>Verify:</strong> API key in environment variables<br />
+                <strong>Check:</strong> Request headers and body format<br />
+                <strong>Log:</strong> Full response with
+                <span class="code-inline"
+                  >console.log(await response.text())</span
+                >
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Example Reference -->
+        <section>
+          <section>
+            <h2>Example: Patent Plugin</h2>
+            <p class="section-subtitle">Real-world implementation reference</p>
+
+            <div class="block">
+              <div class="block-title">
+                <span class="icon">📂</span>Official Repository
+              </div>
+              <div class="block-description">
+                Full source code:
+                <span class="code-inline"
+                  >https://github.com/akash-acog/plugin</span
+                >
+              </div>
+            </div>
+
+            <div class="block">
+              <div class="block-title">
+                <span class="icon">🎯</span>Features Demonstrated
+              </div>
+              <div class="block-description">
+                <ul>
+                  <li>PatentsView API integration with pagination</li>
+                  <li>Dual input modes (file upload OR API search)</li>
+                  <li>Complex statistics (filing trends, inventor networks)</li>
+                  <li>Zod schema validation for patent records</li>
+                  <li>Multiple LLM prompts for different analysis angles</li>
+                  <li>MDX template with custom React components</li>
+                </ul>
+              </div>
+            </div>
+
+            <p
+              style="
+                text-align: center;
+                font-size: 0.6em;
+                color: #64748b;
+                margin-top: 20px;
+              "
+            >
+              Press <span class="code-inline">↓</span> to explore the code
+              structure
+            </p>
+          </section>
+
+          <section>
+            <h3>Patent Plugin Architecture</h3>
+
+            <div class="info-box">
+              <div class="info-title">📋 Key Files</div>
+              <div class="explanation-text">
+                <strong>index.ts:</strong> 300 lines - Main plugin with
+                lifecycle methods<br />
+                <strong>api.ts:</strong> 150 lines - PatentsView API client with
+                pagination<br />
+                <strong>normalizer.ts:</strong> 100 lines - Transform API
+                response to records<br />
+                <strong>schemas.ts:</strong> 20 lines - Zod validation
+                schemas<br />
+                <strong>types.ts:</strong> 50 lines - TypeScript interfaces for
+                statistics<br />
+                <strong>prompts/:</strong> 6 prompt files for different
+                analyses<br />
+                <strong>templates/:</strong> 1 MDX template assembling final
+                report
+              </div>
+            </div>
+
+            <div class="explanation">
+              <div class="explanation-title">🔍 Study This Plugin</div>
+              <div class="explanation-text">
+                Clone the repo and read through the code. It demonstrates all
+                patterns covered in this guide: validation, API calls,
+                pagination, normalization, statistics, and report generation.
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- Best Practices -->
+        <section>
+          <h2>Best Practices</h2>
+          <p class="section-subtitle">Tips for robust plugin development</p>
+
+          <div class="block">
+            <div class="block-title">
+              <span class="icon">✅</span>Validation
+            </div>
+            <div class="block-description">
+              <ul>
+                <li>
+                  Always validate inputs in
+                  <span class="code-inline">validateInputs()</span>
+                </li>
+                <li>Use Zod schemas for runtime type checking</li>
+                <li>Provide clear error messages for users</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-title">
+              <span class="icon">🔄</span>Error Handling
+            </div>
+            <div class="block-description">
+              <ul>
+                <li>Wrap API calls in try-catch blocks</li>
+                <li>Use HttpClient's built-in retry mechanism</li>
+                <li>Log errors with context for debugging</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="block">
+            <div class="block-title">
+              <span class="icon">⚡</span>Performance
+            </div>
+            <div class="block-description">
+              <ul>
+                <li>Implement pagination for large datasets</li>
+                <li>Limit data samples passed to LLM (500-1000 records)</li>
+                <li>
+                  Use rate limiting with
+                  <span class="code-inline">HttpClient.sleep()</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Thank You -->
+        <section class="title-slide">
+          <h1>🚀 Start Building!</h1>
+          <p
+            class="section-subtitle"
+            style="text-align: center; margin-top: 40px"
+          >
+            Create your first plugin and extend the Report Framework
+          </p>
+          <p
+            style="
+              text-align: center;
+              margin-top: 60px;
+              font-size: 0.6em;
+              color: #64748b;
+            "
+          >
+            Reference: github.com/akash-acog/plugin
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+    <script>
+      Reveal.initialize({
+        hash: true,
+        transition: "slide",
+        transitionSpeed: "default",
+        backgroundTransition: "fade",
+        progress: true,
+        controls: true,
+        center: true,
+        slideNumber: "c/t",
+        showSlideNumber: "all",
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LLM Reporter - Technical Overview</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/black.css"
+    />
+
+    <style>
+      :root {
+        --r-background-color: #0a0f1e;
+        --r-main-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        --r-main-font-size: 32px;
+        --r-main-color: #e2e8f0;
+        --r-heading1-size: 3em;
+        --r-heading2-size: 2em;
+        --r-link-color: #60a5fa;
+      }
+
+      .reveal {
+        background: linear-gradient(
+          135deg,
+          #0a0f1e 0%,
+          #0f172a 50%,
+          #1a1f35 100%
+        );
+      }
+
+      .reveal h1 {
+        color: #ffffff;
+        text-transform: none;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 20px;
+      }
+
+      .reveal h2 {
+        color: #f8fafc;
+        text-transform: none;
+        font-weight: 650;
+        letter-spacing: -0.025em;
+        margin-bottom: 16px;
+        border-left: 4px solid #3b82f6;
+        padding-left: 20px;
+        text-align: center;
+      }
+
+      .reveal h3 {
+        color: #e0e7ff;
+        text-transform: none;
+        font-weight: 600;
+        font-size: 1.1em;
+        margin-bottom: 10px;
+        text-align: left;
+      }
+
+      .reveal p,
+      .reveal li {
+        color: #cbd5e1;
+        line-height: 1.5;
+        font-weight: 400;
+        font-size: 0.75em;
+        text-align: left;
+      }
+
+      .reveal section {
+        text-align: left;
+      }
+
+      .reveal .slides > section:not(.title-slide),
+      .reveal .slides > section > section {
+        padding-top: 40px !important;
+      }
+
+      .section-subtitle {
+        font-size: 0.7em;
+        color: #94a3b8;
+        margin-top: 12px;
+        line-height: 1.4;
+      }
+
+      .step-label {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 6px;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        font-size: 0.45em;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #93c5fd;
+        margin-bottom: 12px;
+        font-weight: 600;
+      }
+
+      .block {
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        background: rgba(15, 23, 42, 0.6);
+        padding: 12px 16px;
+        margin: 8px 0;
+      }
+
+      .block:hover {
+        border-color: rgba(59, 130, 246, 0.3);
+        transform: translateX(2px);
+        transition: all 0.2s ease-out;
+      }
+
+      .block-title {
+        font-size: 0.8em;
+        font-weight: 650;
+        color: #f1f5f9;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .block-title::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        background: #3b82f6;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .block p {
+        font-size: 0.75em;
+        color: #cbd5e1;
+        margin: 2px 0 0 0;
+        line-height: 1.4;
+      }
+
+      .reveal ul {
+        margin: 6px 0 0 24px;
+        text-align: left;
+      }
+
+      .reveal ul li {
+        margin: 4px 0;
+        font-size: 0.75em;
+        line-height: 1.4;
+        padding-left: 2px;
+      }
+
+      .reveal ul li::marker {
+        color: #3b82f6;
+      }
+
+      .highlight {
+        color: #60a5fa;
+        font-weight: 600;
+        background: rgba(59, 130, 246, 0.08);
+        padding: 2px 6px;
+        border-radius: 3px;
+      }
+
+      .reveal ol {
+        margin-top: 8px;
+        padding-left: 0;
+        text-align: left;
+        font-size: 0.75em;
+        line-height: 1.4;
+        counter-reset: custom-counter;
+        list-style: none;
+      }
+
+      .reveal ol li {
+        margin: 5px 0;
+        padding-left: 32px;
+        counter-increment: custom-counter;
+        position: relative;
+      }
+
+      .reveal ol li::before {
+        content: counter(custom-counter);
+        position: absolute;
+        left: 0;
+        top: 0px;
+        background: #3b82f6;
+        color: white;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75em;
+        font-weight: 600;
+      }
+
+      .title-slide {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        height: 100%;
+      }
+
+      .title-slide h1 {
+        font-size: 4em;
+        background: linear-gradient(
+          135deg,
+          #60a5fa 0%,
+          #3b82f6 50%,
+          #2563eb 100%
+        );
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 20px;
+        text-align: center;
+      }
+
+      .title-slide p {
+        text-align: center;
+        color: #cbd5e1;
+      }
+
+      .title-slide .section-subtitle {
+        font-size: 0.85em;
+        max-width: 700px;
+        margin: 20px auto;
+        color: #94a3b8;
+      }
+
+      .reveal .progress {
+        background: rgba(148, 163, 184, 0.2);
+        height: 3px;
+      }
+
+      .reveal .progress span {
+        background: linear-gradient(90deg, #3b82f6 0%, #60a5fa 100%);
+      }
+
+      .navigation-hint {
+        font-size: 0.55em;
+        color: #64748b;
+        margin-top: 10px;
+        opacity: 0.7;
+      }
+
+      .vertical-nav-hint {
+        color: #93c5fd;
+        font-weight: 600;
+      }
+
+      strong {
+        color: #f1f5f9;
+        font-weight: 600;
+      }
+
+      .package-tag {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.65em;
+        font-weight: 600;
+        margin-right: 4px;
+        text-transform: uppercase;
+      }
+
+      .package-framework {
+        background: rgba(34, 197, 94, 0.2);
+        color: #86efac;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+
+      .package-ui {
+        background: rgba(59, 130, 246, 0.2);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+      }
+
+      .package-cli {
+        background: rgba(168, 85, 247, 0.2);
+        color: #d8b4fe;
+        border: 1px solid rgba(168, 85, 247, 0.3);
+      }
+
+      .package-plugin {
+        background: rgba(251, 146, 60, 0.2);
+        color: #fdba74;
+        border: 1px solid rgba(251, 146, 60, 0.3);
+      }
+
+      .flow-diagram {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 15px 0;
+        padding: 10px;
+        font-size: 0.65em;
+      }
+
+      .flow-box {
+        flex: 1;
+        padding: 10px;
+        border: 2px solid #3b82f6;
+        border-radius: 8px;
+        background: rgba(59, 130, 246, 0.1);
+        text-align: center;
+        color: #93c5fd;
+        font-weight: 600;
+      }
+
+      .flow-arrow {
+        color: #3b82f6;
+        font-size: 1.5em;
+        margin: 0 8px;
+      }
+
+      .code-block {
+        background: rgba(0, 0, 0, 0.4);
+        border-left: 3px solid #3b82f6;
+        padding: 10px 12px;
+        font-family: "Courier New", monospace;
+        font-size: 0.65em;
+        color: #86efac;
+        border-radius: 4px;
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <!-- ========== TITLE SLIDE ========== -->
+        <section class="title-slide">
+          <div>
+            <h1>LLM Reporter</h1>
+            <p style="margin-top: 20px; font-size: 1em">
+              AI-Powered Report Generation Framework
+            </p>
+            <p class="section-subtitle">
+              A comprehensive plugin-based system for automated report
+              generation using Large Language Models
+            </p>
+            <p class="navigation-hint">Use arrow keys to navigate →</p>
+          </div>
+        </section>
+
+        <!-- ========== PROJECT OVERVIEW ========== -->
+        <section>
+          <h2>Project Overview</h2>
+          <div class="block">
+            <div class="block-title">What is LLM Reporter?</div>
+            <p>
+              An extensible framework for generating intelligent reports from
+              various data sources using AI models like OpenAI GPT and Google
+              Gemini.
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">Core capabilities</div>
+            <ul>
+              <li>Plugin-based architecture for different report types</li>
+              <li>
+                Support for multiple LLM providers (OpenAI, Gemini, DeepSeek)
+              </li>
+              <li>Web UI for interactive report management</li>
+              <li>CLI tool for automated workflows</li>
+              <li>Multiple output formats (HTML, PDF)</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ========== ARCHITECTURE (MAIN) ========== -->
+        <section>
+          <!-- MAIN: Architecture Overview -->
+          <section>
+            <h2>System Architecture</h2>
+            <div class="block">
+              <div class="block-title">Monorepo structure</div>
+              <p>
+                The project consists of three main packages working together:
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">
+                <span class="package-tag package-framework">Framework</span>
+                @aganitha/report-framework
+              </div>
+              <p>
+                Core engine for report generation, plugin system, LLM
+                integration, and rendering
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">
+                <span class="package-tag package-ui">UI</span> Next.js
+                Application
+              </div>
+              <p>
+                Web interface for managing profiles, running pipelines, and
+                viewing reports
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">
+                <span class="package-tag package-cli">CLI</span>
+                @aganitha/report-cli
+              </div>
+              <p>Command-line tool for data ingestion and report generation</p>
+            </div>
+            <p class="navigation-hint">
+              <span class="vertical-nav-hint"
+                >Press ↓ for detailed breakdown</span
+              >
+            </p>
+          </section>
+
+          <!-- VERTICAL: Framework Details -->
+          <section>
+            <h3>Framework Package</h3>
+            <div class="block">
+              <div class="block-title">Core components</div>
+              <ul>
+                <li>
+                  <strong>Plugin System</strong> — Base class for custom report
+                  plugins
+                </li>
+                <li>
+                  <strong>LLM Integration</strong> — AI SDK support for OpenAI,
+                  Gemini
+                </li>
+                <li>
+                  <strong>Renderers</strong> — MDX, HTML, PDF rendering engines
+                </li>
+                <li>
+                  <strong>Bundles</strong> — Data packaging and management
+                </li>
+                <li><strong>Exporters</strong> — Multi-format report export</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Key dependencies</div>
+              <p>
+                @ai-sdk/openai, @ai-sdk/google, @mdx-js/mdx, playwright, zod,
+                nunjucks
+              </p>
+            </div>
+          </section>
+
+          <!-- VERTICAL: UI Details -->
+          <section>
+            <h3>UI Application</h3>
+            <div class="block">
+              <div class="block-title">Next.js 15 application</div>
+              <ul>
+                <li>
+                  <strong>Dashboard</strong> — Overview of pipelines and reports
+                </li>
+                <li>
+                  <strong>Profiles Management</strong> — Configure LLM providers
+                  and API keys
+                </li>
+                <li>
+                  <strong>Pipeline Execution</strong> — Run report generation
+                  jobs
+                </li>
+                <li>
+                  <strong>Report Viewer</strong> — Preview and download
+                  generated reports
+                </li>
+                <li>
+                  <strong>Dark/Light Mode</strong> — Theme support with
+                  next-themes
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Background processing</div>
+              <p>
+                Uses BullMQ with Redis for job queue management and async report
+                generation
+              </p>
+            </div>
+          </section>
+
+          <!-- VERTICAL: CLI Details -->
+          <section>
+            <h3>CLI Tool</h3>
+            <div class="block">
+              <div class="block-title">Command-line capabilities</div>
+              <ul>
+                <li>
+                  <strong>Data Ingestion</strong> — Load CSV/JSON data files
+                </li>
+                <li>
+                  <strong>Report Generation</strong> — Generate reports
+                  programmatically
+                </li>
+                <li>
+                  <strong>Interactive Mode</strong> — Inquirer-based prompts for
+                  user input
+                </li>
+                <li>
+                  <strong>Automation Ready</strong> — Perfect for CI/CD
+                  pipelines
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Technology stack</div>
+              <p>
+                Built with Commander.js for CLI framework and Chalk for
+                colorized output
+              </p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== PLUGIN SYSTEM (MAIN) ========== -->
+        <section>
+          <!-- MAIN: Plugin Architecture -->
+          <section>
+            <div class="step-label">Core Concept</div>
+            <h2>Plugin Architecture</h2>
+            <div class="block">
+              <div class="block-title">What is a plugin?</div>
+              <p>
+                A plugin defines a specific type of report with its own data
+                sources, processing logic, and output templates.
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">Plugin extends PluginBase</div>
+              <p>
+                Each plugin implements the PluginBase abstract class from the
+                framework, providing standardized hooks for the report
+                generation lifecycle.
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">Example: Patent Research Plugin</div>
+              <p>
+                Analyzes patent data with inventor networks, technology trends,
+                and assignee insights
+              </p>
+            </div>
+            <p class="navigation-hint">
+              <span class="vertical-nav-hint"
+                >Press ↓ for plugin structure</span
+              >
+            </p>
+          </section>
+
+          <!-- VERTICAL: Plugin Structure -->
+          <section>
+            <h3>Plugin Structure</h3>
+            <div class="block">
+              <div class="block-title">Required properties</div>
+              <ul>
+                <li>
+                  <strong>id</strong> — Unique identifier (e.g.,
+                  "aganitha.patent-research")
+                </li>
+                <li><strong>version</strong> — Semantic version</li>
+                <li><strong>name</strong> — Display name</li>
+                <li><strong>description</strong> — What the plugin does</li>
+                <li><strong>inputs</strong> — Form fields for user input</li>
+                <li>
+                  <strong>outputFormats</strong> — Supported formats (html, pdf)
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Plugin metadata example</div>
+              <div class="code-block">
+                readonly id = "aganitha.patent-research"<br />
+                readonly version = "1.0.0"<br />
+                readonly outputFormats = ["html", "pdf"]
+              </div>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Plugin Lifecycle -->
+          <section>
+            <h3>Plugin Lifecycle Methods</h3>
+            <div class="block">
+              <div class="block-title">Data processing pipeline</div>
+              <ol>
+                <li>
+                  <strong>validateInputs()</strong> — Validate user-provided
+                  parameters
+                </li>
+                <li>
+                  <strong>loadData()</strong> — Fetch data from files or APIs
+                </li>
+                <li>
+                  <strong>transformData()</strong> — Normalize and clean records
+                </li>
+                <li>
+                  <strong>computeStatistics()</strong> — Calculate insights and
+                  metrics
+                </li>
+                <li>
+                  <strong>buildBundle()</strong> — Package data for LLM
+                  processing
+                </li>
+              </ol>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Plugin Specifications -->
+          <section>
+            <h3>Report Specifications</h3>
+            <div class="block">
+              <div class="block-title">getSpecifications()</div>
+              <p>
+                Defines the report structure including prompts and templates:
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">Components</div>
+              <ul>
+                <li>
+                  <strong>inputs</strong> — Data paths from the bundle (samples,
+                  stats)
+                </li>
+                <li>
+                  <strong>prompts</strong> — LLM prompt files for each report
+                  section
+                </li>
+                <li>
+                  <strong>template</strong> — MDX/Nunjucks template for final
+                  rendering
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Example prompts</div>
+              <p>
+                summary.prompt.md, key-findings.prompt.md,
+                technology-trends.prompt.md
+              </p>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Plugin Example -->
+          <section>
+            <h3>Plugin Example: Patent Research</h3>
+            <div class="block">
+              <div class="block-title">Input fields</div>
+              <ul>
+                <li>File path (CSV/JSON) OR API search keyword</li>
+                <li>Date range (start/end date)</li>
+                <li>Maximum results limit</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Generated sections</div>
+              <ul>
+                <li>Summary and key findings</li>
+                <li>Technology trends analysis</li>
+                <li>Inventor collaboration networks</li>
+                <li>Assignee insights and market leaders</li>
+                <li>Innovation landscape overview</li>
+              </ul>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== REPORT FLOW (MAIN) ========== -->
+        <section>
+          <!-- MAIN: End-to-End Flow -->
+          <section>
+            <div class="step-label">Complete Flow</div>
+            <h2>Report Generation Flow</h2>
+            <div class="flow-diagram">
+              <div class="flow-box">User Input</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">Plugin</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">LLM</div>
+              <div class="flow-arrow">→</div>
+              <div class="flow-box">Report</div>
+            </div>
+            <div class="block">
+              <div class="block-title">High-level process</div>
+              <p>
+                User provides inputs through UI or CLI, plugin processes data,
+                sends to LLM for analysis, and generates formatted report.
+              </p>
+            </div>
+            <p class="navigation-hint">
+              <span class="vertical-nav-hint">Press ↓ for detailed flow</span>
+            </p>
+          </section>
+
+          <!-- VERTICAL: Step 1 - User Input -->
+          <section>
+            <h3>Step 1: User Input</h3>
+            <div class="block">
+              <div class="block-title">Via Web UI</div>
+              <ul>
+                <li>User navigates to Pipelines section</li>
+                <li>Selects a pipeline (e.g., Patent Research)</li>
+                <li>Fills form with required inputs</li>
+                <li>Clicks "Generate Report" button</li>
+                <li>Job is queued in BullMQ</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Via CLI</div>
+              <div class="code-block">
+                $ report-cli generate --plugin patent-research --keyword "AI"
+              </div>
+              <p>CLI validates inputs and triggers report generation</p>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Step 2 - Data Loading -->
+          <section>
+            <h3>Step 2: Data Loading & Transform</h3>
+            <div class="block">
+              <div class="block-title">Plugin.loadData()</div>
+              <ul>
+                <li>Reads from file (CSV/JSON) OR fetches from API</li>
+                <li>Patent plugin uses PatentsView API for live data</li>
+                <li>Applies filters (date range, keywords)</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Plugin.transformData()</div>
+              <ul>
+                <li>Normalizes raw data to standardized format</li>
+                <li>Cleans and validates records</li>
+                <li>Limits to configured maximum (e.g., 500 records)</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Step 3 - Statistics -->
+          <section>
+            <h3>Step 3: Compute Statistics</h3>
+            <div class="block">
+              <div class="block-title">Plugin.computeStatistics()</div>
+              <p>Calculates metrics and insights from the data:</p>
+            </div>
+            <div class="block">
+              <div class="block-title">Example statistics (Patent)</div>
+              <ul>
+                <li>
+                  <strong>Filing Trends</strong> — Patents by year, peak years
+                </li>
+                <li>
+                  <strong>Assignee Stats</strong> — Top organizations, market
+                  share
+                </li>
+                <li>
+                  <strong>Inventor Stats</strong> — Collaboration networks,
+                  prolific inventors
+                </li>
+                <li>
+                  <strong>Technology Stats</strong> — CPC code distribution
+                </li>
+                <li>
+                  <strong>Citation Stats</strong> — Most cited patents, average
+                  citations
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Step 4 - Bundle Creation -->
+          <section>
+            <h3>Step 4: Build Data Bundle</h3>
+            <div class="block">
+              <div class="block-title">Plugin.buildBundle()</div>
+              <p>Creates a structured bundle containing:</p>
+              <ul>
+                <li><strong>samples</strong> — Actual data records</li>
+                <li><strong>stats</strong> — Computed statistics</li>
+                <li>
+                  <strong>metadata</strong> — Source info, timestamps, plugin
+                  details
+                </li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Bundle structure</div>
+              <div class="code-block">
+                {<br />
+                datasetName: "patent-research",<br />
+                samples: { main: [...records] },<br />
+                stats: {...statistics},<br />
+                metadata: {...context}<br />
+                }
+              </div>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Step 5 - LLM Processing -->
+          <section>
+            <h3>Step 5: LLM Processing</h3>
+            <div class="block">
+              <div class="block-title">Framework orchestration</div>
+              <ol>
+                <li>Loads prompt templates from plugin's prompts directory</li>
+                <li>Injects bundle data (records + stats) into each prompt</li>
+                <li>Sends prompts to configured LLM (OpenAI/Gemini)</li>
+                <li>Collects AI-generated content for each section</li>
+              </ol>
+            </div>
+            <div class="block">
+              <div class="block-title">Multiple sections processed</div>
+              <p>
+                Each prompt file generates one report section (summary,
+                findings, trends, etc.)
+              </p>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Step 6 - Rendering -->
+          <section>
+            <h3>Step 6: Template Rendering</h3>
+            <div class="block">
+              <div class="block-title">MDX template processing</div>
+              <ul>
+                <li>
+                  Uses Nunjucks to inject LLM-generated content into template
+                </li>
+                <li>MDX template from plugin's templates directory</li>
+                <li>Supports React components, charts (Recharts)</li>
+                <li>Renders markdown, tables, and custom elements</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Output generation</div>
+              <ul>
+                <li><strong>HTML</strong> — Browser-ready with styling</li>
+                <li>
+                  <strong>PDF</strong> — Uses Playwright for headless rendering
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Step 7 - Delivery -->
+          <section>
+            <h3>Step 7: Report Delivery</h3>
+            <div class="block">
+              <div class="block-title">UI workflow</div>
+              <ul>
+                <li>BullMQ worker completes job</li>
+                <li>Report appears in Reports list</li>
+                <li>User can preview in browser</li>
+                <li>Download in preferred format</li>
+                <li>Job status updated to "completed"</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">CLI workflow</div>
+              <ul>
+                <li>Report saved to specified output directory</li>
+                <li>Console displays success message with file path</li>
+                <li>Ready for further automation or distribution</li>
+              </ul>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== UI FEATURES (MAIN) ========== -->
+        <section>
+          <!-- MAIN: UI Overview -->
+          <section>
+            <h2>Web UI Features</h2>
+            <div class="block">
+              <div class="block-title">Next.js 15 application</div>
+              <p>
+                Modern React-based interface with server-side rendering and
+                optimized performance
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">Key pages</div>
+              <ul>
+                <li><strong>Dashboard</strong> — Overview and quick stats</li>
+                <li><strong>Profiles</strong> — LLM provider configuration</li>
+                <li><strong>Pipelines</strong> — Available report types</li>
+                <li><strong>Reports</strong> — Generated report history</li>
+              </ul>
+            </div>
+            <p class="navigation-hint">
+              <span class="vertical-nav-hint">Press ↓ for UI details</span>
+            </p>
+          </section>
+
+          <!-- VERTICAL: Profiles Management -->
+          <section>
+            <h3>LLM Profiles Management</h3>
+            <div class="block">
+              <div class="block-title">Configure AI providers</div>
+              <ul>
+                <li>Create profiles for OpenAI, Google Gemini, DeepSeek</li>
+                <li>Store API keys securely</li>
+                <li>Select specific models (gpt-4o, gemini-1.5-flash, etc.)</li>
+                <li>Set default profile for report generation</li>
+                <li>Optional: Configure temperature, max tokens</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Multiple profiles</div>
+              <p>
+                Switch between different LLM providers for testing or cost
+                optimization
+              </p>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Pipeline Execution -->
+          <section>
+            <h3>Pipeline Execution Interface</h3>
+            <div class="block">
+              <div class="block-title">Dynamic forms</div>
+              <p>
+                Each pipeline renders a custom form based on its input
+                definitions:
+              </p>
+              <ul>
+                <li>Text inputs for keywords and queries</li>
+                <li>File uploads for CSV/JSON data</li>
+                <li>Date pickers for time ranges</li>
+                <li>Number inputs for limits and thresholds</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Form validation</div>
+              <p>
+                Client-side and server-side validation using plugin's
+                validateInputs()
+              </p>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Job Queue -->
+          <section>
+            <h3>Background Job Processing</h3>
+            <div class="block">
+              <div class="block-title">BullMQ + Redis architecture</div>
+              <ul>
+                <li>Jobs queued asynchronously when user submits form</li>
+                <li>Dedicated worker process handles report generation</li>
+                <li>Real-time job status updates</li>
+                <li>Prevents UI blocking during long-running tasks</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Worker process</div>
+              <div class="code-block">
+                $ pnpm worker # Runs background worker<br />
+                $ pnpm dev:all # Runs UI + worker concurrently
+              </div>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Report Viewer -->
+          <section>
+            <h3>Report Viewing & Management</h3>
+            <div class="block">
+              <div class="block-title">Report list</div>
+              <ul>
+                <li>View all generated reports with status</li>
+                <li>Filter by pipeline type, date, status</li>
+                <li>Sort by creation date or name</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Report preview</div>
+              <ul>
+                <li>In-browser HTML rendering with proper styling</li>
+                <li>Markdown rendering with react-markdown</li>
+                <li>Interactive charts and visualizations</li>
+                <li>Download buttons for multiple formats</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- VERTICAL: Theming -->
+          <section>
+            <h3>Theme Support</h3>
+            <div class="block">
+              <div class="block-title">Dark/Light mode</div>
+              <ul>
+                <li>Implemented with next-themes library</li>
+                <li>User preference persisted in localStorage</li>
+                <li>Synchronized across all pages and components</li>
+                <li>Tailwind CSS for responsive styling</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Custom color schemes</div>
+              <p>
+                Consistent dark blue gradient theme matching your brand identity
+              </p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== CLI USAGE (MAIN) ========== -->
+        <section>
+          <!-- MAIN: CLI Overview -->
+          <section>
+            <h2>CLI Usage</h2>
+            <div class="block">
+              <div class="block-title">Command-line tool</div>
+              <p>
+                @aganitha/report-cli provides programmatic access to report
+                generation
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">Use cases</div>
+              <ul>
+                <li>Automated report generation in CI/CD pipelines</li>
+                <li>Batch processing of multiple data files</li>
+                <li>Scheduled report generation via cron jobs</li>
+                <li>Integration with other tools and scripts</li>
+              </ul>
+            </div>
+            <p class="navigation-hint">
+              <span class="vertical-nav-hint">Press ↓ for CLI examples</span>
+            </p>
+          </section>
+
+          <!-- VERTICAL: CLI Commands -->
+          <section>
+            <h3>CLI Commands</h3>
+            <div class="block">
+              <div class="block-title">Basic usage</div>
+              <div class="code-block">
+                $ report-cli --help<br />
+                $ report-cli generate --plugin &lt;plugin-id&gt;<br />
+                $ report-cli list-plugins
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-title">Interactive mode</div>
+              <p>Uses Inquirer.js for step-by-step guided input:</p>
+              <ul>
+                <li>Select plugin from available list</li>
+                <li>Answer prompts for each input field</li>
+                <li>Confirm and generate report</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- VERTICAL: CLI Examples -->
+          <section>
+            <h3>Example Commands</h3>
+            <div class="block">
+              <div class="block-title">Generate patent report</div>
+              <div class="code-block">
+                $ report-cli generate \<br />
+                --plugin aganitha.patent-research \<br />
+                --keyword "artificial intelligence" \<br />
+                --start-date 2020-01-01 \<br />
+                --end-date 2024-12-31 \<br />
+                --max-results 100 \<br />
+                --output ./reports/
+              </div>
+            </div>
+            <div class="block">
+              <div class="block-title">With file input</div>
+              <div class="code-block">
+                $ report-cli generate \<br />
+                --plugin aganitha.patent-research \<br />
+                --file-path ./data/patents.csv \<br />
+                --output ./reports/
+              </div>
+            </div>
+          </section>
+
+          <!-- VERTICAL: CLI Architecture -->
+          <section>
+            <h3>CLI Architecture</h3>
+            <div class="block">
+              <div class="block-title">Built with Commander.js</div>
+              <p>
+                Professional command-line interface with subcommands, options,
+                and help text
+              </p>
+            </div>
+            <div class="block">
+              <div class="block-title">Framework integration</div>
+              <ul>
+                <li>Imports @aganitha/report-framework</li>
+                <li>Loads plugins dynamically</li>
+                <li>Executes same generation pipeline as UI</li>
+                <li>Outputs files directly to filesystem</li>
+              </ul>
+            </div>
+            <div class="block">
+              <div class="block-title">Colorized output</div>
+              <p>
+                Uses Chalk for enhanced terminal experience with colors and
+                formatting
+              </p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== TECHNICAL STACK ========== -->
+        <section>
+          <h2>Technology Stack</h2>
+          <div class="block">
+            <div class="block-title">
+              <span class="package-tag package-framework">Framework</span>
+            </div>
+            <p>
+              TypeScript, AI SDK (Vercel), Zod, MDX, Nunjucks, Playwright,
+              Recharts
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">
+              <span class="package-tag package-ui">UI</span>
+            </div>
+            <p>
+              Next.js 15, React 18, Tailwind CSS 4, BullMQ, Redis (IORedis),
+              next-themes
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">
+              <span class="package-tag package-cli">CLI</span>
+            </div>
+            <p>Commander.js, Inquirer.js, Chalk, Node.js</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Development tools</div>
+            <p>TypeScript 5, pnpm (package manager), ESLint, Concurrently</p>
+          </div>
+          <div class="block">
+            <div class="block-title">AI Providers</div>
+            <p>
+              OpenAI (GPT-4o, GPT-3.5), Google Gemini (1.5 Flash/Pro), DeepSeek
+            </p>
+          </div>
+        </section>
+
+        <!-- ========== DEVELOPMENT WORKFLOW ========== -->
+        <section>
+          <h2>Development Workflow</h2>
+          <div class="block">
+            <div class="block-title">Running locally</div>
+            <div class="code-block">
+              # Install dependencies<br />
+              $ pnpm install<br /><br />
+              # Build framework<br />
+              $ cd framework && pnpm build<br /><br />
+              # Run UI + worker<br />
+              $ cd ui && pnpm dev:all
+            </div>
+          </div>
+          <div class="block">
+            <div class="block-title">Creating a new plugin</div>
+            <ol>
+              <li>Extend PluginBase class from framework</li>
+              <li>Define id, version, inputs, and outputFormats</li>
+              <li>
+                Implement lifecycle methods (load, transform, compute, bundle)
+              </li>
+              <li>Create prompt files in prompts/ directory</li>
+              <li>Create MDX template in templates/ directory</li>
+              <li>Register plugin in UI and CLI</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- ========== KEY FEATURES ========== -->
+        <section>
+          <h2>Key Features Summary</h2>
+          <div class="block">
+            <div class="block-title">✓ Extensible plugin system</div>
+            <p>Easy to add new report types without modifying core framework</p>
+          </div>
+          <div class="block">
+            <div class="block-title">✓ Multiple LLM providers</div>
+            <p>
+              Not locked into single AI provider; switch based on cost or
+              performance
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">✓ Dual interface</div>
+            <p>
+              Web UI for interactive use, CLI for automation and integration
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">✓ Async job processing</div>
+            <p>
+              Background workers handle long-running generation without blocking
+              UI
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">✓ Multiple output formats</div>
+            <p>
+              HTML for web, PDF for distribution, ready for more (DOCX, PPTX)
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">✓ Type-safe architecture</div>
+            <p>Full TypeScript with Zod validation ensures reliability</p>
+          </div>
+        </section>
+
+        <!-- ========== BENEFITS ========== -->
+        <section>
+          <h2>Business Benefits</h2>
+          <div class="block">
+            <div class="block-title">Time savings</div>
+            <p>
+              Automate report creation that would take hours or days manually
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">Consistency</div>
+            <p>
+              Standardized report structure and quality across all generated
+              documents
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">Scalability</div>
+            <p>
+              Process hundreds of data sources and generate multiple reports in
+              parallel
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">Insights</div>
+            <p>
+              AI-powered analysis reveals patterns and trends humans might miss
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">Flexibility</div>
+            <p>Adapt to new data sources and report types via plugin system</p>
+          </div>
+        </section>
+
+        <!-- ========== FUTURE ENHANCEMENTS ========== -->
+        <section>
+          <h2>Future Enhancements</h2>
+          <div class="block">
+            <div class="block-title">Additional output formats</div>
+            <p>
+              DOCX for collaborative editing, PPTX for presentations, Markdown
+              for version control
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">More plugins</div>
+            <p>
+              PubMed research summaries, Hospital staffing analysis, Financial
+              reports
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">Advanced scheduling</div>
+            <p>Recurring report generation on configurable schedules</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Collaboration features</div>
+            <p>Multi-user access, sharing, comments, and version history</p>
+          </div>
+          <div class="block">
+            <div class="block-title">Enhanced visualizations</div>
+            <p>
+              More chart types, interactive dashboards, data exploration tools
+            </p>
+          </div>
+        </section>
+
+        <!-- ========== RECAP ========== -->
+        <section>
+          <h2>Project Recap</h2>
+          <div class="block">
+            <div class="block-title">Complete solution</div>
+            <p>
+              LLM Reporter is a comprehensive framework combining UI, CLI, and
+              plugin architecture for AI-powered report generation
+            </p>
+          </div>
+          <div class="block">
+            <div class="block-title">Core flow</div>
+            <ol>
+              <li>User provides inputs via UI or CLI</li>
+              <li>Plugin loads and transforms data</li>
+              <li>Statistics computed from processed data</li>
+              <li>Bundle sent to LLM with prompts</li>
+              <li>AI-generated content rendered into template</li>
+              <li>Report exported in HTML/PDF formats</li>
+            </ol>
+          </div>
+          <div class="block">
+            <div class="block-title">Production ready</div>
+            <p>
+              TypeScript codebase with proper error handling, validation, and
+              async processing
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+    <script>
+      Reveal.initialize({
+        hash: true,
+        transition: "slide",
+        width: 1200,
+        height: 700,
+        margin: 0.04,
+        center: false,
+        progress: true,
+        slideNumber: true,
+        keyboard: true,
+        touch: true,
+        overview: true,
+        help: true,
+        navigationMode: "default",
+      });
+    </script>
+  </body>
+</html>
