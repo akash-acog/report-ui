@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Reporter - Intelligent Report Generation</title>
+  <style>
+    /* DARK THEME CSS Framework */
+    :root {
+      --font-family-display: Arial, sans-serif;
+      --font-weight-display: 600;
+      --font-family-content: Arial, sans-serif;
+      --font-weight-content: 400;
+      --font-size-content: 16px;
+      --line-height-content: 1.4;
+    }
+
+    body.theme-dark {
+      --color-bg-base: #0f172a;
+      --color-bg-elevated: #020617;
+      --color-bg-surface: #1e293b;
+      --color-bg-muted: #334155;
+      --color-text-primary: #f1f5f9;
+      --color-text-secondary: #cbd5e1;
+      --color-text-muted: #94a3b8;
+      --color-text-accent: #38bdf8;
+      --color-primary: #38bdf8;
+      --color-primary-foreground: #0f172a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-family-content);
+      font-weight: var(--font-weight-content);
+      font-size: var(--font-size-content);
+      line-height: var(--line-height-content);
+      overflow-x: hidden;
+    }
+
+    .slide {
+      width: 960px;
+      height: 540px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .row { flex-direction: row; }
+    .col { flex-direction: column; }
+    .center {
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .space-between { justify-content: space-between; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .fill-width { flex: 1; }
+    .fill-height { flex: 1; display: flex; flex-direction: column; }
+
+    .gap-sm { gap: 0.5rem; }
+    .gap-md { gap: 1rem; }
+    .gap-lg { gap: 1.5rem; }
+    .gap-xl { gap: 2rem; }
+    .gap-2xl { gap: 3rem; }
+
+    .p-4 { padding: 1rem; }
+    .p-6 { padding: 1.5rem; }
+    .p-8 { padding: 2rem; }
+    .p-12 { padding: 3rem; }
+    .p-16 { padding: 4rem; }
+
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .mb-8 { margin-bottom: 2rem; }
+    .mb-12 { margin-bottom: 3rem; }
+
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mt-6 { margin-top: 1.5rem; }
+    .mt-8 { margin-top: 2rem; }
+    .mt-12 { margin-top: 3rem; }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-family-display);
+      font-weight: var(--font-weight-display);
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    h1 { font-size: 3rem; }
+    h2 { font-size: 2.25rem; }
+    h3 { font-size: 1.75rem; }
+    h4 { font-size: 1.5rem; }
+    h5 { font-size: 1.25rem; }
+    h6 { font-size: 1rem; }
+
+    .text-6xl { font-size: 3.75rem; }
+    .text-5xl { font-size: 3rem; }
+    .text-4xl { font-size: 2.25rem; }
+    .text-3xl { font-size: 1.875rem; }
+    .text-2xl { font-size: 1.5rem; }
+    .text-xl { font-size: 1.25rem; }
+    .text-lg { font-size: 1.125rem; }
+    .text-base { font-size: 1rem; }
+    .text-sm { font-size: 0.875rem; }
+
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .font-normal { font-weight: 400; }
+
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+
+    .opacity-90 { opacity: 0.9; }
+    .opacity-80 { opacity: 0.8; }
+    .opacity-70 { opacity: 0.7; }
+
+    ul, ol {
+      margin-left: 2rem;
+      line-height: 1.7;
+    }
+
+    ul li { 
+      list-style: none;
+      position: relative;
+      padding-left: 1.5rem;
+    }
+
+    ul li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #38bdf8;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    li { margin-bottom: 0.6rem; }
+    li:last-child { margin-bottom: 0; }
+
+    p {
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .highlight {
+      background: linear-gradient(120deg, #38bdf8 0%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .accent-border {
+      border-bottom: 3px solid #38bdf8;
+      padding-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body class="theme-dark">
+
+  <!-- SLIDE 1: Title Slide -->
+  <section class="slide p-16 col center" style="background: linear-gradient(135deg, #020617 0%, #0f172a 100%); color: #f1f5f9;">
+    <div style="text-align: center;">
+      <h1 class="text-6xl mb-2" style="background: linear-gradient(135deg, #38bdf8 0%, #7c3aed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700;">LLM Reporter</h1>
+      <div style="width: 100px; height: 3px; background: linear-gradient(90deg, #38bdf8 0%, #7c3aed 100%); margin: 1rem auto 1.5rem;"></div>
+      <p class="text-2xl mb-4" style="color: #cbd5e1; font-weight: 300;">Transform Data Into Intelligent Insights</p>
+      <p class="text-lg" style="color: #94a3b8;">AI-Powered Report Generation for Domain Experts</p>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: The Problem -->
+  <section class="slide p-16 col" style="background: linear-gradient(135deg, #0f172a 0%, #1a2f4a 100%); color: #f1f5f9;">
+    <h2 class="mb-4 accent-border" style="color: #38bdf8; font-size: 2rem;">The Challenge</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li>Reports take days or weeks to create</li>
+        <li>Humans miss important patterns in datasets</li>
+        <li>Building custom solutions is expensive</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: The Solution -->
+  <section class="slide p-16 col" style="background: linear-gradient(135deg, #0f172a 0%, #1a2f4a 100%); color: #f1f5f9;">
+    <h2 class="mb-4 accent-border" style="color: #38bdf8; font-size: 2rem;">The Solution</h2>
+    <div class="fill-height">
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #2d3e5f 100%); padding: 1.5rem; border-left: 4px solid #7c3aed; margin-bottom: 1.5rem;">
+        <h3 style="color: #f1f5f9; margin-bottom: 0.5rem; font-size: 1.2rem;">LLM Reporter</h3>
+        <p style="color: #cbd5e1; font-size: 0.95rem;">AI-powered intelligence that turns data into insights automatically</p>
+      </div>
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li>Generates complete reports automatically</li>
+        <li>Creates professional reports in minutes</li>
+        <li>Works with any data type</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: How It Works (Simple) -->
+  <section class="slide p-16 col" style="background: linear-gradient(135deg, #0f172a 0%, #1a2f4a 100%); color: #f1f5f9;">
+    <h2 class="text-center mb-6 accent-border" style="color: #38bdf8; font-size: 2rem;">Two Simple Steps</h2>
+    <div class="fill-height row gap-lg items-center">
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.5rem; border-left: 4px solid #38bdf8; flex: 1;">
+        <h3 style="color: #38bdf8; text-align: center; font-size: 1.3rem; margin-bottom: 0.5rem;">1</h3>
+        <h4 style="color: #f1f5f9; text-align: center; margin-bottom: 0.5rem; font-size: 1rem;">Ask Your Question</h4>
+        <p style="color: #cbd5e1; text-align: center; font-size: 0.9rem;">Tell us what you want to know</p>
+      </div>
+      <div style="color: #38bdf8; font-size: 1.5rem; text-align: center;">→</div>
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.5rem; border-left: 4px solid #7c3aed; flex: 1;">
+        <h3 style="color: #7c3aed; text-align: center; font-size: 1.3rem; margin-bottom: 0.5rem;">2</h3>
+        <h4 style="color: #f1f5f9; text-align: center; margin-bottom: 0.5rem; font-size: 1rem;">Get Your Report</h4>
+        <p style="color: #cbd5e1; text-align: center; font-size: 0.9rem;">Professional insights in minutes</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: Real Use Cases -->
+  <section class="slide p-16 col" style="background-color: #0f172a; color: #f1f5f9;">
+    <h2 class="mb-4" style="color: #38bdf8; font-size: 2rem;">Where It Works</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li><strong style="color: #38bdf8;">Patent Research</strong> - Spot trends and threats</li>
+        <li><strong style="color: #38bdf8;">Medical Research</strong> - Find key findings in 100s of papers</li>
+        <li><strong style="color: #38bdf8;">Healthcare</strong> - Optimize staffing and resources</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: Key Benefits -->
+  <section class="slide p-16 col" style="background: linear-gradient(135deg, #0f172a 0%, #1a2f4a 100%); color: #f1f5f9;">
+    <h2 class="mb-6 accent-border" style="color: #38bdf8; font-size: 2rem;">Why Choose LLM Reporter</h2>
+    <div class="row gap-md">
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.3rem; border-left: 4px solid #38bdf8; flex: 1;">
+        <h3 style="color: #38bdf8; margin-bottom: 0.5rem; font-size: 1rem;">⏱️ Save Time</h3>
+        <p style="color: #cbd5e1; font-size: 0.85rem;">Reports in minutes instead of weeks</p>
+      </div>
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.3rem; border-left: 4px solid #7c3aed; flex: 1;">
+        <h3 style="color: #7c3aed; margin-bottom: 0.5rem; font-size: 1rem;">💡 Better Insights</h3>
+        <p style="color: #cbd5e1; font-size: 0.85rem;">AI finds patterns humans might miss</p>
+      </div>
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.3rem; border-left: 4px solid #38bdf8; flex: 1;">
+        <h3 style="color: #38bdf8; margin-bottom: 0.5rem; font-size: 1rem;">💰 Cost Effective</h3>
+        <p style="color: #cbd5e1; font-size: 0.85rem;">Eliminate manual analysis teams</p>
+      </div>
+    </div>
+    <div class="row gap-md mt-4">
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.3rem; border-left: 4px solid #7c3aed; flex: 1;">
+        <h3 style="color: #7c3aed; margin-bottom: 0.5rem; font-size: 1rem;">📊 Professional</h3>
+        <p style="color: #cbd5e1; font-size: 0.85rem;">Beautiful, publication-ready reports</p>
+      </div>
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.3rem; border-left: 4px solid #38bdf8; flex: 1;">
+        <h3 style="color: #38bdf8; margin-bottom: 0.5rem; font-size: 1rem;">🔄 Flexible</h3>
+        <p style="color: #cbd5e1; font-size: 0.85rem;">Works with any data source or domain</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: Patent Use Case -->
+  <section class="slide p-16 col" style="background-color: #0f172a; color: #f1f5f9;">
+    <h2 class="mb-4" style="color: #38bdf8; font-size: 2rem;">Patent Example</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li>Who's innovating in your field</li>
+        <li>What technology is trending</li>
+        <li>What your competitors are doing</li>
+        <li>Where the opportunities are</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: Medical Research -->
+  <section class="slide p-16 col" style="background-color: #0f172a; color: #f1f5f9;">
+    <h2 class="mb-4" style="color: #38bdf8; font-size: 2rem;">Medical Research Example</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li>Summarize 100s of papers in minutes</li>
+        <li>Find what researchers agree on</li>
+        <li>Spot emerging treatments</li>
+        <li>Share findings with stakeholders</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: How It Works -->
+  <section class="slide p-16 col" style="background-color: #0f172a; color: #f1f5f9;">
+    <h2 class="mb-4" style="color: #38bdf8; font-size: 2rem;">How It Works</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li>Uses advanced AI (like ChatGPT)</li>
+        <li>Understands meaning, not just words</li>
+        <li>Writes clear, accurate reports automatically</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: Customized -->
+  <section class="slide p-16 col" style="background-color: #0f172a; color: #f1f5f9;">
+    <h2 class="mb-4" style="color: #38bdf8; font-size: 2rem;">Customized for You</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li>Works with your data</li>
+        <li>Answers your specific questions</li>
+        <li>Handles any amount of data</li>
+        <li>Fits your workflow</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 11: Success Metrics -->
+  <section class="slide p-16 col" style="background: linear-gradient(135deg, #0f172a 0%, #1a2f4a 100%); color: #f1f5f9;">
+    <h2 class="text-center mb-6 accent-border" style="color: #38bdf8; font-size: 2rem;">Expected Impact</h2>
+    <div class="row gap-md items-center">
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.8rem; border: 2px solid #38bdf8; flex: 1; text-align: center;">
+        <h3 style="color: #38bdf8; font-size: 2rem; margin-bottom: 0.3rem; font-weight: 700;">80%</h3>
+        <p style="color: #cbd5e1; font-size: 0.9rem;">Faster reports</p>
+      </div>
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.8rem; border: 2px solid #7c3aed; flex: 1; text-align: center;">
+        <h3 style="color: #7c3aed; font-size: 2rem; margin-bottom: 0.3rem; font-weight: 700;">50%</h3>
+        <p style="color: #cbd5e1; font-size: 0.9rem;">Cost reduction</p>
+      </div>
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); color: #f1f5f9; padding: 1.8rem; border: 2px solid #38bdf8; flex: 1; text-align: center;">
+        <h3 style="color: #38bdf8; font-size: 2rem; margin-bottom: 0.3rem; font-weight: 700;">10x</h3>
+        <p style="color: #cbd5e1; font-size: 0.9rem;">More insights</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 12: Getting Started -->
+  <section class="slide p-16 col" style="background-color: #0f172a; color: #f1f5f9;">
+    <h2 class="mb-4" style="color: #38bdf8; font-size: 2rem;">Getting Started</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li>We set up the data pipeline for you</li>
+        <li>You just answer questions</li>
+        <li>System fetches data and generates reports</li>
+        <li>No manual data uploads needed</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 13: What Makes It Different -->
+  <section class="slide p-16 col" style="background-color: #0f172a; color: #f1f5f9;">
+    <h2 class="mb-4" style="color: #38bdf8; font-size: 2rem;">What Makes It Different</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li><strong style="color: #38bdf8;">Zero Setup</strong> - Data pipeline pre-configured</li>
+        <li><strong style="color: #38bdf8;">Focus on Insights</strong> - You ask questions, not manage data</li>
+        <li><strong style="color: #38bdf8;">Instant Reports</strong> - No waiting for manual analysis</li>
+        <li><strong style="color: #38bdf8;">Always Current</strong> - Fetches latest data automatically</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 14: Future -->
+  <section class="slide p-16 col" style="background-color: #0f172a; color: #f1f5f9;">
+    <h2 class="mb-4" style="color: #38bdf8; font-size: 2rem;">What's Next</h2>
+    <div class="fill-height">
+      <ul style="color: #cbd5e1; font-size: 1rem;">
+        <li>Support for more domains</li>
+        <li>Team collaboration features</li>
+        <li>Real-time reports and alerts</li>
+        <li>Seamless integrations with your tools</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SLIDE 15: Call to Action -->
+  <section class="slide p-16 col center" style="background: linear-gradient(135deg, #020617 0%, #0f172a 100%); color: #f1f5f9;">
+    <div style="text-align: center;">
+      <h2 class="text-3xl mb-4" style="background: linear-gradient(135deg, #38bdf8 0%, #7c3aed 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700;">Ready to Transform Your Reports?</h2>
+      <div style="width: 80px; height: 3px; background: linear-gradient(90deg, #38bdf8 0%, #7c3aed 100%); margin: 0 auto 1.5rem;"></div>
+      <p style="color: #cbd5e1; font-size: 1rem; margin-bottom: 1.5rem;">Let's discuss how LLM Reporter can accelerate your insights</p>
+      <div style="background: linear-gradient(135deg, #1e293b 0%, #263549 100%); padding: 1rem 1.8rem; border-left: 4px solid #38bdf8; display: inline-block;">
+        <p style="color: #38bdf8; font-weight: 600; font-size: 0.95rem;">Let's talk today</p>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
